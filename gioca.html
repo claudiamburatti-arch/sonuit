@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gioca — Sonuit</title>
+  <meta name="description" content="Entra nella stanza di Sonuit: estrai una carta, componi la quaterna, vota e scopri il risultato insieme.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="index.html"><span class="brand-mark">Sonuit</span><span class="brand-sub">Il suono delle immagini</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" onclick="toggleNav()">Menu</button>
+      <nav class="main-nav" id="main-nav" aria-label="Principale">
+        <a href="index.html">La storia</a>
+        <a href="regole.html">Le regole</a>
+        <a href="mazzo.html">Il mazzo</a>
+        <a href="gioca.html" class="active">Gioca</a>
+        <a href="tableau.html">Tableau</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="inner">
+        <p class="eyebrow">La stanza di gioco</p>
+        <h1>Estrai. Ascolta.<br><em>Riconosci.</em></h1>
+        <p class="lead">Estrai una carta dal mazzo, oppure entra nella stanza per giocare in gruppo con master e giocatori. Le carte estratte non rientrano nel mazzo.</p>
+      </div>
+    </section>
+
+    <section class="section" id="solo-section">
+      <div class="inner">
+        <div class="section-label">Generatore</div>
+        <h2>Estrazione casuale</h2>
+        <p>Clicca sul dorso per estrarre una carta. L'estrazione è senza reimmissione: le carte già uscite non possono tornare nel mazzo finché non premi reset.</p>
+        <div class="play-layout">
+          <div class="play-card-stage">
+            <div class="play-card-frame" id="solo-card-frame" role="button" tabindex="0" aria-label="Clicca per estrarre una carta">
+              <div class="card-face" id="solo-card-face">
+                <img src="assets/img/dorso.jpg" alt="Dorso carta Sonuit" id="solo-card-img">
+              </div>
+            </div>
+            <p class="play-card-hint" id="solo-hint">Clicca sulla carta per scoprire il fronte</p>
+          </div>
+          <div class="play-panel">
+            <div class="play-status" id="solo-status">Dorso — pronto all'estrazione</div>
+            <h2 id="solo-title">La carta attende.</h2>
+            <p id="solo-desc">Il mazzo è chiuso. Quando sei pronto, clicca sul dorso: una carta emergerà a caso. Lascia che l'immagine suggerisca un suono, un ritmo, un'atmosfera.</p>
+            <div class="play-meta">
+              <div class="meta-item">
+                <span class="meta-label">Carte nel mazzo</span>
+                <span class="meta-value" id="solo-remaining">16</span>
+              </div>
+              <div class="meta-item">
+                <span class="meta-label">Carte estratte</span>
+                <span class="meta-value" id="solo-drawn-count">0</span>
+              </div>
+            </div>
+            <div class="play-actions">
+              <button class="btn btn-solid" id="solo-draw-btn" type="button">Estrai una carta</button>
+              <button class="btn" id="solo-reset-btn" type="button">Reset estrazione</button>
+            </div>
+            <div class="history">
+              <h3>Carte uscite</h3>
+              <ul class="history-list" id="solo-history"></ul>
+              <p class="history-empty" id="solo-history-empty">Nessuna carta estratta.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="auth-section">
+      <div class="inner">
+        <div class="section-label">Accesso</div>
+        <h2>Entra nella stanza</h2>
+        <p>Il master conduce la partita. I giocatori base entrano con il proprio nome (minimo 2, massimo 6). Per giocare in più persone su questo dispositivo, apri questa pagina in più schede.</p>
+        <div class="auth-layout">
+          <div class="auth-card master">
+            <p class="label">Conduttore</p>
+            <h3>Master</h3>
+            <p>Accedi per gestire il mazzo, vedere le estrazioni, comporre le quaterne e guidare la votazione.</p>
+            <div class="field">
+              <label for="master-user">Nome utente</label>
+              <input id="master-user" type="text" autocomplete="username" placeholder="Nome utente">
+            </div>
+            <div class="field">
+              <label for="master-pass">Password</label>
+              <input id="master-pass" type="password" autocomplete="current-password" placeholder="Password">
+            </div>
+            <button class="btn btn-solid" id="master-login-btn" type="button">Entra come master</button>
+            <div class="form-error" id="master-error" aria-live="polite"></div>
+          </div>
+          <div class="auth-card">
+            <p class="label">Giocatore</p>
+            <h3>Utente base</h3>
+            <p>Entra con il tuo nome per estrarre la tua carta e partecipare alla votazione.</p>
+            <div class="field">
+              <label for="player-name">Nome utente</label>
+              <input id="player-name" type="text" autocomplete="nickname" placeholder="Il tuo nome" maxlength="24">
+            </div>
+            <button class="btn btn-gold" id="player-login-btn" type="button">Entra come giocatore</button>
+            <div class="form-error" id="player-error" aria-live="polite"></div>
+            <p class="form-note">Nessuna password richiesta. Il nome deve essere unico nella stanza.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt hidden" id="room-section">
+      <div class="inner">
+        <div class="room-header">
+          <div class="room-user">
+            <span class="who">Connesso come</span>
+            <div class="name"><span id="room-name"></span><span class="role-badge" id="room-role"></span></div>
+          </div>
+          <div class="btn-row" style="margin-top:0;">
+            <button class="btn" id="logout-btn" type="button">Esci</button>
+          </div>
+        </div>
+
+        <!-- PLAYER VIEW -->
+        <div id="player-view" class="hidden">
+          <div class="room-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>La tua carta</h3>
+                  <p>Questa carta è segreta: solo tu puoi vederla. Clicca sul dorso per estrarla.</p>
+                </div>
+                <span class="pill" id="player-draw-status">Non estratta</span>
+              </div>
+              <div class="my-card-area" id="player-card-area">
+                <div class="my-card-placeholder" id="player-placeholder">
+                  <span class="ph-icon">✦</span>
+                  <p>Il dorso nasconde la tua immagine.<br>Clicca per estrarre.</p>
+                </div>
+                <div class="card-display hidden" id="player-card-display"></div>
+              </div>
+              <div class="play-actions">
+                <button class="btn btn-solid" id="draw-btn" type="button">Estrai la mia carta</button>
+              </div>
+              <p class="form-note" id="player-draw-note">L'estrazione è casuale e senza reimmissione: una carta estratta non può uscire di nuovo nella stessa partita.</p>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Votazione</h3>
+                  <p>Quando il master mostra la quaterna, scegli la carta che secondo te corrisponde all'improvvisazione.</p>
+                </div>
+                <span class="pill" id="vote-status-pill">In attesa</span>
+              </div>
+              <div id="player-vote-area">
+                <p class="muted small">Nessuna quaterna mostrata al momento. Attendi che il master riveli le carte.</p>
+              </div>
+              <div id="player-vote-result" style="margin-top:20px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MASTER VIEW -->
+        <div id="master-view" class="hidden">
+          <div class="room-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Giocatori</h3>
+                  <p>Giocatori connessi alla stanza. Clicca un nome per gestire la sua quaterna.</p>
+                </div>
+                <span class="pill" id="players-count-pill">0 / 6</span>
+              </div>
+              <ul class="players-list" id="players-list"></ul>
+              <p class="form-note" id="master-room-note">Servono almeno 2 giocatori per una partita completa.</p>
+
+              <div class="divider" style="height:1px;background:var(--line);margin:24px 0;"></div>
+              <div class="panel-header">
+                <div>
+                  <h3>Carte non estratte</h3>
+                  <p>Disponibili nel mazzo per la composizione delle quaterne.</p>
+                </div>
+                <span class="pill" id="available-count-pill">0</span>
+              </div>
+              <div class="master-grid" id="available-cards-grid"></div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Quaterna</h3>
+                  <p id="quartet-target-label">Seleziona un giocatore per comporre la sua quaterna.</p>
+                </div>
+                <span class="pill" id="quartet-status-pill">—</span>
+              </div>
+
+              <div id="master-quartet-area">
+                <div class="quartet-slots" id="quartet-slots">
+                  <div class="quartet-slot" id="slot-0"><span class="slot-label">Carta del giocatore</span></div>
+                  <div class="quartet-slot" id="slot-1"><span class="slot-label">Scelta master 1</span></div>
+                  <div class="quartet-slot" id="slot-2"><span class="slot-label">Scelta master 2</span></div>
+                  <div class="quartet-slot" id="slot-3"><span class="slot-label">Scelta master 3</span></div>
+                </div>
+                <p class="form-note" id="quartet-note">Clicca sulle carte disponibili per aggiungerle alla quaterna (3 carte). La carta del giocatore è inclusa automaticamente.</p>
+                <div class="play-actions">
+                  <button class="btn btn-solid" id="reveal-quartet-btn" type="button" disabled>Mostra la quaterna ai giocatori</button>
+                  <button class="btn" id="clear-quartet-btn" type="button">Svuota scelte</button>
+                </div>
+              </div>
+
+              <div class="public-board hidden" id="master-public-board">
+                <div class="section-label" style="margin-bottom:10px;">Quaterna rivelata</div>
+                <div class="public-board-grid" id="master-public-grid"></div>
+              </div>
+
+              <div id="master-vote-results" style="margin-top:24px;"></div>
+
+              <div class="divider" style="height:1px;background:var(--line);margin:24px 0;"></div>
+              <div class="play-actions">
+                <button class="btn btn-gold" id="new-round-btn" type="button">Nuova estrazione (round)</button>
+                <button class="btn" id="full-reset-btn" type="button">Reset totale stanza</button>
+              </div>
+              <p class="form-note">"Nuova estrazione" azzera le estrazioni del round ma <strong>mantiene escluse</strong> le carte già estratte dai giocatori nei round precedenti. "Reset totale" svuota la stanza e il mazzo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Sonuit</div>
+        <p class="footer-tag">Un gioco cooperativo di improvvisazione musicale.<br>Sguardo, ascolto, voce.</p>
+      </div>
+      <div class="footer-meta">
+        <p>© 2026 Sonuit</p>
+        <p>Progetto didattico — Claudia Buratti</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/deck.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/game.js"></script>
+  <script>
+    (function(){
+      const SOLO_KEY = 'sonuit_solo_draw_v1';
+      function loadSolo(){
+        try{ return JSON.parse(localStorage.getItem(SOLO_KEY) || '{"remaining":[],"drawn":[]}'); }catch(e){ return {remaining:[],drawn:[]}; }
+      }
+      function saveSolo(s){ localStorage.setItem(SOLO_KEY, JSON.stringify(s)); }
+      function freshSolo(){
+        return {remaining: SONUIT_CARDS.map(c=>c.id), drawn:[], current:null, revealed:false};
+      }
+      function getSolo(){
+        const s = loadSolo();
+        if(!s.remaining || !s.drawn || (s.remaining.length===0 && s.drawn.length===0)){
+          const f = freshSolo(); saveSolo(f); return f;
+        }
+        return s;
+      }
+
+      const frame = document.getElementById('solo-card-frame');
+      const face = document.getElementById('solo-card-face');
+      const status = document.getElementById('solo-status');
+      const title = document.getElementById('solo-title');
+      const desc = document.getElementById('solo-desc');
+      const remainingEl = document.getElementById('solo-remaining');
+      const drawnCountEl = document.getElementById('solo-drawn-count');
+      const hint = document.getElementById('solo-hint');
+      const drawBtn = document.getElementById('solo-draw-btn');
+      const resetBtn = document.getElementById('solo-reset-btn');
+      const history = document.getElementById('solo-history');
+      const historyEmpty = document.getElementById('solo-history-empty');
+
+      function renderSolo(){
+        const s = getSolo();
+        remainingEl.textContent = s.remaining.length;
+        drawnCountEl.textContent = s.drawn.length;
+
+        if(s.current && s.revealed){
+          const card = SONUIT_CARDS.find(c=>c.id===s.current);
+          if(card){
+            face.innerHTML = card.svg;
+            status.textContent = 'Carta rivelata';
+            status.className = 'play-status revealed';
+            title.textContent = card.title;
+            desc.textContent = 'Osserva l\'immagine: quale suono potrebbe abitarla? Quale ritmo, quale voce, quale silenzio? Quando vuoi, estrai un\'altra carta.';
+            hint.textContent = 'Puoi estrarre un\'altra carta con il pulsante';
+          }
+        } else {
+          face.innerHTML = '<img src="assets/img/dorso.jpg" alt="Dorso carta Sonuit">';
+          status.textContent = 'Dorso — pronto all\'estrazione';
+          status.className = 'play-status';
+          title.textContent = 'La carta attende.';
+          desc.textContent = s.remaining.length === 0
+            ? 'Il mazzo è esaurito. Premi "Reset estrazione" per ricominciare.'
+            : 'Il mazzo è chiuso. Quando sei pronto, clicca sul dorso: una carta emergerà a caso. Lascia che l\'immagine suggerisca un suono.';
+          hint.textContent = s.remaining.length === 0 ? 'Mazzo esaurito — premi reset' : 'Clicca sulla carta per scoprire il fronte';
+        }
+
+        drawBtn.disabled = s.remaining.length === 0;
+        drawBtn.textContent = s.remaining.length === 0 ? 'Mazzo esaurito' : (s.revealed ? 'Estrai un\'altra carta' : 'Estrai una carta');
+
+        history.innerHTML = '';
+        const drawnCards = s.drawn.map(id => SONUIT_CARDS.find(c=>c.id===id)).filter(Boolean);
+        if(drawnCards.length === 0){
+          historyEmpty.style.display = 'block';
+        } else {
+          historyEmpty.style.display = 'none';
+          drawnCards.slice().reverse().forEach(c => {
+            const li = document.createElement('li');
+            li.textContent = c.title;
+            history.appendChild(li);
+          });
+        }
+      }
+
+      function drawSolo(){
+        const s = getSolo();
+        if(s.remaining.length === 0) return;
+        const idx = Math.floor(Math.random() * s.remaining.length);
+        const id = s.remaining.splice(idx, 1)[0];
+        s.current = id;
+        s.revealed = true;
+        s.drawn.push(id);
+        saveSolo(s);
+        renderSolo();
+      }
+
+      function resetSolo(){
+        saveSolo(freshSolo());
+        renderSolo();
+      }
+
+      frame.addEventListener('click', drawSolo);
+      frame.addEventListener('keydown', (e) => { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); drawSolo(); } });
+      drawBtn.addEventListener('click', drawSolo);
+      resetBtn.addEventListener('click', resetSolo);
+
+      renderSolo();
+    })();
+  </script>
+</body>
+</html>

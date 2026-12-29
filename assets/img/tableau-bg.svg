@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" role="img" aria-label="Sfondo tableau Sonuit ispirato al dorso delle carte">
+  <defs>
+    <radialGradient id="sky" cx="50%" cy="45%" r="75%">
+      <stop offset="0%" stop-color="#2f4f78"/>
+      <stop offset="45%" stop-color="#20385d"/>
+      <stop offset="100%" stop-color="#14233d"/>
+    </radialGradient>
+    <radialGradient id="glow" cx="50%" cy="45%" r="35%">
+      <stop offset="0%" stop-color="#f2d98a" stop-opacity=".35"/>
+      <stop offset="100%" stop-color="#f2d98a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="stars" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
+      <circle cx="20" cy="30" r="1.2" fill="#f4e6b0"/>
+      <circle cx="150" cy="50" r="1.5" fill="#f4e6b0"/>
+      <circle cx="90" cy="140" r="1" fill="#f4e6b0"/>
+      <circle cx="170" cy="160" r="0.8" fill="#f4e6b0"/>
+      <circle cx="60" cy="90" r="0.9" fill="#f4e6b0"/>
+    </pattern>
+    <symbol id="sparkle" viewBox="0 0 20 20">
+      <path d="M10 0 L11.5 8 L20 10 L11.5 12 L10 20 L8.5 12 L0 10 L8.5 8 Z" fill="#f2d98a"/>
+    </symbol>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#stars)" opacity=".55"/>
+  <ellipse cx="800" cy="430" rx="520" ry="340" fill="url(#glow)"/>
+
+  <!-- outer ornate border -->
+  <rect x="40" y="40" width="1520" height="820" rx="18" fill="none" stroke="#d4b06a" stroke-width="3"/>
+  <rect x="58" y="58" width="1484" height="784" rx="12" fill="none" stroke="#d4b06a" stroke-width="1.2" opacity=".8"/>
+  <rect x="72" y="72" width="1456" height="756" rx="8" fill="none" stroke="#d4b06a" stroke-width=".6" opacity=".5"/>
+
+  <!-- corner ornaments -->
+  <g fill="none" stroke="#d4b06a" stroke-width="1.5" filter="url(#softGlow)">
+    <path d="M90 140 C90 100 100 90 140 90 M90 170 C90 110 110 90 170 90"/>
+    <path d="M1510 140 C1510 100 1500 90 1460 90 M1510 170 C1510 110 1490 90 1430 90"/>
+    <path d="M90 760 C90 800 100 810 140 810 M90 730 C90 790 110 810 170 810"/>
+    <path d="M1510 760 C1510 800 1500 810 1460 810 M1510 730 C1510 790 1490 810 1430 810"/>
+  </g>
+  <g fill="#d4b06a" filter="url(#softGlow)">
+    <circle cx="90" cy="90" r="4"/><circle cx="1510" cy="90" r="4"/><circle cx="90" cy="810" r="4"/><circle cx="1510" cy="810" r="4"/>
+  </g>
+
+  <!-- central spiral motif inspired by card back -->
+  <g transform="translate(800 430)" fill="none" stroke="#e8c97a" filter="url(#softGlow)">
+    <path d="M0-170 C80-170 150-120 165-40 C185 60 140 150 50 175 C-50 205 -160 150 -185 50 C-215 -70 -150 -190 -30 -220 C110 -255 250 -170 280 -30 C315 135 220 290 60 330" stroke-width="2.2" opacity=".55"/>
+    <path d="M0-120 C58-120 108-85 118-28 C132 42 100 108 36 126 C-36 148 -115 108 -132 36 C-154 -50 -108 -136 -22 -158 C78 -183 178 -122 200 -22 C225 96 156 208 42 236" stroke-width="1.8" opacity=".45"/>
+    <path d="M0-75 C36-75 68-52 74-18 C82 26 62 67 22 78 C-22 92 -72 68 -83 22 C-96 -32 -67 -85 -14 -98 C48 -114 112 -76 125 -14 C140 60 98 130 26 148" stroke-width="1.4" opacity=".4"/>
+    <circle cx="0" cy="0" r="18" stroke-width="1.5" opacity=".7"/>
+    <circle cx="0" cy="0" r="5" fill="#e8c97a" stroke="none" opacity=".8"/>
+  </g>
+
+  <!-- decorative swirls left/right -->
+  <g fill="none" stroke="#d4b06a" stroke-width="1.4" opacity=".55">
+    <path d="M220 450 C280 380 360 380 420 430 C470 470 470 540 420 570 C380 595 330 575 320 540"/>
+    <path d="M1380 450 C1320 380 1240 380 1180 430 C1130 470 1130 540 1180 570 C1220 595 1270 575 1280 540"/>
+    <path d="M260 300 C320 280 360 320 340 370" />
+    <path d="M1340 300 C1280 280 1240 320 1260 370" />
+    <path d="M260 600 C320 620 360 580 340 530" />
+    <path d="M1340 600 C1280 620 1240 580 1260 530" />
+  </g>
+
+  <!-- small constellation dots and lines -->
+  <g stroke="#d4b06a" stroke-width=".8" opacity=".5" fill="#f4e6b0">
+    <line x1="250" y1="180" x2="320" y2="150"/><line x1="320" y1="150" x2="360" y2="200"/>
+    <circle cx="250" cy="180" r="2.5"/><circle cx="320" cy="150" r="3"/><circle cx="360" cy="200" r="2"/>
+    <line x1="1250" y1="700" x2="1320" y2="730"/><line x1="1320" y1="730" x2="1380" y2="680"/>
+    <circle cx="1250" cy="700" r="2.5"/><circle cx="1320" cy="730" r="3"/><circle cx="1380" cy="680" r="2"/>
+    <line x1="1180" y1="160" x2="1240" y2="200"/><line x1="1240" y1="200" x2="1300" y2="170"/>
+    <circle cx="1180" cy="160" r="2"/><circle cx="1240" cy="200" r="2.8"/><circle cx="1300" cy="170" r="2.2"/>
+  </g>
+
+  <!-- sparkles -->
+  <g fill="#f2d98a" filter="url(#softGlow)">
+    <use href="#sparkle" x="170" y="430" width="26" height="26"/>
+    <use href="#sparkle" x="1405" y="430" width="26" height="26"/>
+    <use href="#sparkle" x="787" y="110" width="26" height="26"/>
+    <use href="#sparkle" x="787" y="760" width="26" height="26"/>
+    <use href="#sparkle" x="430" y="240" width="16" height="16" opacity=".7"/>
+    <use href="#sparkle" x="1155" y="240" width="16" height="16" opacity=".7"/>
+    <use href="#sparkle" x="430" y="640" width="16" height="16" opacity=".7"/>
+    <use href="#sparkle" x="1155" y="640" width="16" height="16" opacity=".7"/>
+  </g>
+
+  <!-- scattered stars -->
+  <g fill="#f6e8b8">
+    <circle cx="180" cy="260" r="2"/><circle cx="1420" cy="260" r="2"/>
+    <circle cx="180" cy="640" r="2"/><circle cx="1420" cy="640" r="2"/>
+    <circle cx="520" cy="140" r="1.8"/><circle cx="1080" cy="140" r="1.8"/>
+    <circle cx="520" cy="760" r="1.8"/><circle cx="1080" cy="760" r="1.8"/>
+    <circle cx="300" cy="760" r="1.5"/><circle cx="1300" cy="140" r="1.5"/>
+    <circle cx="100" cy="450" r="1.5"/><circle cx="1500" cy="450" r="1.5"/>
+  </g>
+
+  <!-- small moon and planet accents -->
+  <g transform="translate(280 720)" fill="none" stroke="#d4b06a" stroke-width="1">
+    <circle cx="0" cy="0" r="16" opacity=".6"/>
+    <path d="M-16 0 A16 16 0 0 0 16 0" opacity=".4"/>
+    <path d="M-10 -10 A14 14 0 0 1 10 10" opacity=".35"/>
+  </g>
+  <g transform="translate(1320 200)" fill="none" stroke="#d4b06a" stroke-width="1">
+    <circle cx="0" cy="0" r="10" opacity=".5"/>
+    <circle cx="0" cy="0" r="3" fill="#d4b06a" opacity=".4" stroke="none"/>
+    <ellipse cx="0" cy="0" rx="20" ry="6" opacity=".35"/>
+  </g>
+
+  <!-- bottom banner text space subtle line -->
+  <path d="M620 800 L980 800" stroke="#d4b06a" stroke-width=".8" opacity=".4"/>
+  <circle cx="800" cy="800" r="2.5" fill="#d4b06a" opacity=".5"/>
+</svg>

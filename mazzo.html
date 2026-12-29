@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Il mazzo — Sonuit</title>
+  <meta name="description" content="Sfoglia il mazzo di Sonuit: 16 carte evocative illustrate, pensate per accendere l'immaginazione e l'improvvisazione musicale.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="index.html"><span class="brand-mark">Sonuit</span><span class="brand-sub">Il suono delle immagini</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" onclick="toggleNav()">Menu</button>
+      <nav class="main-nav" id="main-nav" aria-label="Principale">
+        <a href="index.html">La storia</a>
+        <a href="regole.html">Le regole</a>
+        <a href="mazzo.html" class="active">Il mazzo</a>
+        <a href="gioca.html">Gioca</a>
+        <a href="tableau.html">Tableau</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="inner">
+        <p class="eyebrow">Il mazzo</p>
+        <h1>Sedici soglie<br><em>verso il suono.</em></h1>
+        <p class="lead">Ogni carta è un'immagine aperta: non dice cosa suonare, suggerisce un'atmosfera. Sfoglia il mazzo, soffermati su un dettaglio, lascia che un suono arrivi.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="inner">
+        <div class="deck-toolbar">
+          <div>
+            <div class="section-label">La collezione</div>
+            <p class="deck-count" id="deck-count">16 carte</p>
+          </div>
+          <p class="muted small" style="max-width:420px;margin:0;">Clicca su una carta per vederla in grande. Durante il gioco le carte vengono usate senza titolo, per lasciare spazio all'interpretazione.</p>
+        </div>
+        <div class="deck-grid" id="deck-grid" aria-label="Carte del mazzo"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal" id="card-modal" aria-hidden="true" role="dialog" aria-label="Dettaglio carta">
+    <div class="modal-panel">
+      <button class="modal-close" id="modal-close" aria-label="Chiudi">&times;</button>
+      <div class="modal-card" id="modal-card"></div>
+      <div class="modal-info">
+        <p class="label">Carta di Sonuit</p>
+        <h2 id="modal-title"></h2>
+        <p id="modal-text">Un'immagine da ascoltare. Quale ritmo suggerisce? Quale timbro, quale silenzio? Nel gioco, questa carta diventa una partitura invisibile.</p>
+        <p class="small muted" style="margin-top:18px;">Famiglia: <span id="modal-family"></span></p>
+        <div class="modal-nav">
+          <button type="button" id="modal-prev">← Precedente</button>
+          <button type="button" id="modal-next">Successiva →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Sonuit</div>
+        <p class="footer-tag">Un gioco cooperativo di improvvisazione musicale.<br>Sguardo, ascolto, voce.</p>
+      </div>
+      <div class="footer-meta">
+        <p>© 2026 Sonuit</p>
+        <p>Progetto didattico — Claudia Buratti</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/deck.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    const grid = document.getElementById('deck-grid');
+    const modal = document.getElementById('card-modal');
+    const modalCard = document.getElementById('modal-card');
+    const modalTitle = document.getElementById('modal-title');
+    const modalFamily = document.getElementById('modal-family');
+    const cards = getDeck();
+    let currentIndex = 0;
+
+    function familyLabel(f){
+      const map = {atmosfera:'Atmosfera', sogno:'Sogno', tempo:'Tempo', mare:'Mare', musica:'Musica', equilibrio:'Equilibrio', mistero:'Mistero', notte:'Notte', viaggio:'Viaggio', mondo:'Mondo', soglia:'Soglia', natura:'Natura', riflesso:'Riflesso', meraviglia:'Meraviglia', teatro:'Teatro', origine:'Origine'};
+      return map[f] || f;
+    }
+
+    function renderGrid(){
+      grid.innerHTML = cards.map((c, i) => `
+        <button class="deck-card" data-index="${i}" aria-label="Apri carta ${escapeHtml(c.title)}">
+          <div class="deck-card-inner">${c.svg}</div>
+          <div class="deck-card-meta">
+            <p class="deck-card-name">${escapeHtml(c.title)}</p>
+            <span class="deck-card-family">${escapeHtml(familyLabel(c.family))}</span>
+          </div>
+        </button>
+      `).join('');
+      document.getElementById('deck-count').textContent = cards.length + ' carte';
+      grid.querySelectorAll('.deck-card').forEach(btn => {
+        btn.addEventListener('click', () => openModal(Number(btn.dataset.index)));
+      });
+    }
+
+    function openModal(index){
+      currentIndex = (index + cards.length) % cards.length;
+      const c = cards[currentIndex];
+      modalCard.innerHTML = c.svg;
+      modalTitle.textContent = c.title;
+      modalFamily.textContent = familyLabel(c.family);
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden','false');
+      document.body.style.overflow = 'hidden';
+    }
+    function closeModal(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden','true');
+      document.body.style.overflow = '';
+    }
+    function nav(delta){ openModal(currentIndex + delta); }
+
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-prev').addEventListener('click', () => nav(-1));
+    document.getElementById('modal-next').addEventListener('click', () => nav(1));
+    modal.addEventListener('click', (e) => { if(e.target === modal) closeModal(); });
+    document.addEventListener('keydown', (e) => {
+      if(!modal.classList.contains('open')) return;
+      if(e.key === 'Escape') closeModal();
+      if(e.key === 'ArrowLeft') nav(-1);
+      if(e.key === 'ArrowRight') nav(1);
+    });
+
+    renderGrid();
+  </script>
+</body>
+</html>

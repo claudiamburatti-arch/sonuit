@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tableau — Sonuit</title>
+  <meta name="description" content="Il tableau di Sonuit: un percorso di 30 caselle in stile gioco dell'oca, guidato dal master round dopo round.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="index.html"><span class="brand-mark">Sonuit</span><span class="brand-sub">Il suono delle immagini</span></a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" onclick="toggleNav()">Menu</button>
+      <nav class="main-nav" id="main-nav" aria-label="Principale">
+        <a href="index.html">La storia</a>
+        <a href="regole.html">Le regole</a>
+        <a href="mazzo.html">Il mazzo</a>
+        <a href="gioca.html">Gioca</a>
+        <a href="tableau.html" class="active">Tableau</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero">
+      <div class="inner">
+        <p class="eyebrow">Il percorso</p>
+        <h1>Il tableau<br><em>del viaggio.</em></h1>
+        <p class="lead">Trenta caselle, un solo segnalino, un cammino condiviso. Al termine di ogni round il master sceglie di quanto far avanzare il gruppo: quattro, tre, due o un passo.</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="inner">
+        <div class="section-label">Il cammino</div>
+        <h2>La rotta di Sonuit</h2>
+        <p>Il segnalino parte dalla casella 1. Ogni round concluso è un passo nella storia sonora della classe. Il master decide l'avanzamento in base all'esito del round.</p>
+
+        <div class="tableau-wrap">
+          <div class="tableau-board" id="tableau-board">
+            <div class="tableau-path" id="tableau-path" aria-label="Percorso di 30 caselle"></div>
+            <div class="tableau-legend">
+              <span><span class="legend-dot" style="background:rgba(184,145,79,.25);"></span>Partenza</span>
+              <span><span class="legend-dot" style="background:rgba(63,95,82,.18);"></span>Tappa</span>
+              <span><span class="legend-dot" style="background:rgba(110,59,59,.12);"></span>Arrivo</span>
+              <span><span class="legend-dot" style="background:#fffaf0;border-color:#b8914f;"></span>Posizione attuale</span>
+            </div>
+          </div>
+
+          <div class="tableau-controls">
+            <div class="master-login-inline" id="tableau-login">
+              <h3>Accesso master</h3>
+              <p>Solo il master può muovere il segnalino. Accedi con le credenziali riservate.</p>
+              <div class="inline-fields">
+                <div class="field">
+                  <label for="t-user">Utente</label>
+                  <input id="t-user" type="text" placeholder="Nome utente" autocomplete="username">
+                </div>
+                <div class="field">
+                  <label for="t-pass">Password</label>
+                  <input id="t-pass" type="password" placeholder="Password" autocomplete="current-password">
+                </div>
+                <div class="field" style="flex:0 0 auto;min-width:auto;">
+                  <label>&nbsp;</label>
+                  <button class="btn btn-solid" id="t-login-btn" type="button">Accedi</button>
+                </div>
+              </div>
+              <div class="form-error" id="t-login-error" aria-live="polite"></div>
+            </div>
+
+            <div class="move-panel">
+              <h3>Muovi il segnalino</h3>
+              <p id="move-panel-desc">Al termine del round, scegli di quante caselle avanzare.</p>
+              <div class="move-buttons" id="move-buttons">
+                <button class="move-btn" data-move="1" type="button" disabled>1</button>
+                <button class="move-btn" data-move="2" type="button" disabled>2</button>
+                <button class="move-btn" data-move="3" type="button" disabled>3</button>
+                <button class="move-btn" data-move="4" type="button" disabled>4</button>
+              </div>
+              <div class="status-line" id="tableau-status">Posizione attuale: <strong>casella 1</strong> di 30.</div>
+              <div class="play-actions" style="margin-top:20px;">
+                <button class="btn" id="t-reset-btn" type="button" disabled>Riporta al via</button>
+                <button class="btn" id="t-logout-btn" type="button" style="display:none;">Esci master</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="inner two-col">
+        <div class="prose">
+          <div class="section-label">Il senso del percorso</div>
+          <h2>Ogni casella è un round condiviso.</h2>
+          <p>Il tableau non misura chi è più bravo: rende visibile il cammino del gruppo. Avanzare di quattro caselle significa che l'ascolto è stato pieno; avanzare di una significa che c'è ancora strada da fare insieme — e va bene così.</p>
+          <p>Il traguardo alla casella 30 è il punto di arrivo simbolico: la classe ha costruito un linguaggio comune, fatto di immagini, suoni e ascolto reciproco.</p>
+        </div>
+        <div>
+          <div class="note-card">
+            <p class="label">Ispirazione</p>
+            <h3>La grafica del dorso</h3>
+            <p>Il tableau riprende i colori e i motivi del dorso di Sonuit: l'oro delle stelle, il blu profondo della notte, la spirale, le costellazioni. Il percorso è un cielo da attraversare insieme.</p>
+            <div style="margin-top:18px;border-radius:8px;overflow:hidden;border:1px solid rgba(184,145,79,.3);">
+              <img src="assets/img/dorso.jpg" alt="Dorso delle carte Sonuit, ispirazione grafica del tableau" style="width:100%;height:auto;display:block;">
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Sonuit</div>
+        <p class="footer-tag">Un gioco cooperativo di improvvisazione musicale.<br>Sguardo, ascolto, voce.</p>
+      </div>
+      <div class="footer-meta">
+        <p>© 2026 Sonuit</p>
+        <p>Progetto didattico — Claudia Buratti</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/app.js"></script>
+  <script>
+    const TABLEAU_KEY = 'sonuit_tableau_v1';
+    const TABLEAU_AUTH_KEY = 'sonuit_tableau_master_v1';
+    const TOTAL = 30;
+
+    function loadPos(){
+      const n = parseInt(localStorage.getItem(TABLEAU_KEY) || '1', 10);
+      return Number.isFinite(n) ? Math.min(TOTAL, Math.max(1, n)) : 1;
+    }
+    function savePos(n){ localStorage.setItem(TABLEAU_KEY, String(n)); }
+    function isMaster(){ return localStorage.getItem(TABLEAU_AUTH_KEY) === '1'; }
+    function setMaster(v){ if(v) localStorage.setItem(TABLEAU_AUTH_KEY,'1'); else localStorage.removeItem(TABLEAU_AUTH_KEY); }
+
+    const path = document.getElementById('tableau-path');
+    const status = document.getElementById('tableau-status');
+    const moveButtons = Array.from(document.querySelectorAll('[data-move]'));
+    const resetBtn = document.getElementById('t-reset-btn');
+    const logoutBtn = document.getElementById('t-logout-btn');
+    const loginBtn = document.getElementById('t-login-btn');
+    const loginError = document.getElementById('t-login-error');
+
+    function pawnSvg(){
+      return `<svg class="pawn" viewBox="0 0 24 24" aria-label="Segnalino" role="img">
+        <defs>
+          <radialGradient id="pg" cx="35%" cy="30%" r="65%">
+            <stop offset="0%" stop-color="#f2d98a"/>
+            <stop offset="100%" stop-color="#a06a2a"/>
+          </radialGradient>
+        </defs>
+        <circle cx="12" cy="6.5" r="3.5" fill="url(#pg)" stroke="#7a5220" stroke-width=".6"/>
+        <path d="M9 10 C9 10 7.5 12 7 15 L5.5 20 L18.5 20 L17 15 C16.5 12 15 10 15 10 Z" fill="url(#pg)" stroke="#7a5220" stroke-width=".6"/>
+        <ellipse cx="12" cy="20.2" rx="7" ry="1.6" fill="#7a5220" opacity=".35"/>
+      </svg>`;
+    }
+
+    function milestoneLabel(n){
+      const map = {1:'Partenza', 5:'Ascolto', 10:'Eco', 15:'Intreccio', 20:'Armonia', 25:'Volo', 30:'Traguardo'};
+      return map[n] || '';
+    }
+
+    function render(){
+      const pos = loadPos();
+      let html = '';
+      for(let i=1;i<=TOTAL;i++){
+        const active = i === pos;
+        const start = i === 1;
+        const end = i === TOTAL;
+        const milestone = [5,10,15,20,25].includes(i);
+        const label = milestoneLabel(i);
+        const classes = ['tableau-cell', start?'start':'', end?'end':'', milestone?'milestone':'', active?'active':''].filter(Boolean).join(' ');
+        html += `<div class="${classes}" ${active?'aria-current="true"':''}>
+          <span class="cell-num">${i}</span>
+          ${label ? `<span style="font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:#8a7a60;margin-top:2px;text-align:center;line-height:1.2;">${label}</span>` : '<span style="height:10px;"></span>'}
+          ${active ? pawnSvg() : '<span style="height:28px;margin-top:6px;display:block;"></span>'}
+        </div>`;
+      }
+      path.innerHTML = html;
+      status.innerHTML = `Posizione attuale: <strong>casella ${pos}</strong> di ${TOTAL}.` + (pos >= TOTAL ? ' <span style="color:#6e3b3b;">Traguardo raggiunto!</span>' : '');
+
+      const master = isMaster();
+      moveButtons.forEach(btn => {
+        const step = Number(btn.dataset.move);
+        btn.disabled = !master || pos >= TOTAL || (pos + step > TOTAL);
+      });
+      resetBtn.disabled = !master;
+      logoutBtn.style.display = master ? 'inline-flex' : 'none';
+      document.getElementById('t-login-btn').disabled = master;
+      document.getElementById('t-user').disabled = master;
+      document.getElementById('t-pass').disabled = master;
+      if(master){
+        loginError.textContent = 'Accesso master attivo.';
+        loginError.style.color = '#3f5f52';
+      }
+    }
+
+    function move(step){
+      if(!isMaster()) return;
+      const pos = loadPos();
+      const next = Math.min(TOTAL, pos + step);
+      savePos(next);
+      render();
+    }
+
+    loginBtn.addEventListener('click', () => {
+      const u = (document.getElementById('t-user').value || '').trim();
+      const p = (document.getElementById('t-pass').value || '');
+      if(u === 'Claster' && p === 'Claster'){
+        setMaster(true);
+        loginError.textContent = 'Accesso master attivo.';
+        loginError.style.color = '#3f5f52';
+        render();
+      } else {
+        loginError.textContent = 'Credenziali non valide.';
+        loginError.style.color = '#8a3b2e';
+      }
+    });
+    document.getElementById('t-pass').addEventListener('keydown', (e)=>{ if(e.key==='Enter') loginBtn.click(); });
+
+    logoutBtn.addEventListener('click', () => {
+      setMaster(false);
+      document.getElementById('t-user').value = '';
+      document.getElementById('t-pass').value = '';
+      loginError.textContent = '';
+      loginError.style.color = '';
+      render();
+    });
+
+    moveButtons.forEach(btn => btn.addEventListener('click', () => move(Number(btn.dataset.move))));
+    resetBtn.addEventListener('click', () => { if(isMaster()){ savePos(1); render(); } });
+
+    window.addEventListener('storage', (e) => {
+      if(e.key === TABLEAU_KEY || e.key === TABLEAU_AUTH_KEY) render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sonuit — Il gioco che dà voce alle immagini</title>
+  <meta name="description" content="Sonuit è un gioco cooperativo di improvvisazione musicale: ascolta, suona, riconosci. Un mazzo di carte evocative per far nascere musica insieme.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="index.html" aria-label="Sonuit home">
+        <span class="brand-mark">Sonuit</span>
+        <span class="brand-sub">Il suono delle immagini</span>
+      </a>
+      <button class="nav-toggle" aria-expanded="false" aria-controls="main-nav" onclick="toggleNav()">Menu</button>
+      <nav class="main-nav" id="main-nav" aria-label="Principale">
+        <a href="index.html" class="active">La storia</a>
+        <a href="regole.html">Le regole</a>
+        <a href="mazzo.html">Il mazzo</a>
+        <a href="gioca.html">Gioca</a>
+        <a href="tableau.html">Tableau</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="page-hero hero-home">
+      <div class="hero-ambient" aria-hidden="true">
+        <span class="orb orb-a"></span>
+        <span class="orb orb-b"></span>
+        <span class="spark spark-1"></span>
+        <span class="spark spark-2"></span>
+        <span class="spark spark-3"></span>
+      </div>
+      <div class="inner hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="eyebrow-line"></span>Un gioco cooperativo di improvvisazione musicale</p>
+          <h1>Ogni immagine<br><em>ha una voce.</em></h1>
+          <p class="lead">Sonuit è un viaggio nel quale le carte non si giocano: si ascoltano. Un gruppo guarda un'immagine, la trasforma in suono, e gli altri cercano di riconoscerla. Vince la classe, quando impara ad ascoltarsi.</p>
+          <div class="btn-row">
+            <a class="btn btn-solid" href="gioca.html">Inizia a giocare</a>
+            <a class="btn" href="mazzo.html">Sfoglia il mazzo</a>
+          </div>
+        </div>
+        <div class="hero-card" aria-hidden="true">
+          <div class="card-float">
+            <div class="card-glow"></div>
+            <img src="assets/img/dorso.jpg" alt="" class="hero-card-img">
+            <div class="card-float-shadow"></div>
+          </div>
+          <p class="card-caption">Il dorso di Sonuit — la soglia tra immagine e suono</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="inner">
+        <div class="section-label">La storia</div>
+        <div class="two-col">
+          <div class="prose">
+            <h2>Un gioco nato in aula,<br>per dare spazio a ogni voce.</h2>
+            <p>Sonuit nasce da un'esigenza semplice e reale: trovare un modo perché tutti, in una classe, possano entrare nel fare musica insieme. Non attraverso una partitura da eseguire correttamente, ma attraverso un'immagine da ascoltare e un suono da inventare.</p>
+            <p>Il nome intreccia <em>sonus</em> e <em>nuit</em> — il suono e la notte, ma anche il richiamo al francese "ciò che suona". È l'idea che dietro ogni figura si nasconda una risonanza, e che basti tenderle l'orecchio per farla emergere.</p>
+            <p>Il gioco prende ispirazione dalla meccanica evocativa di <em>Dixit</em>, ma la trasforma: l'indizio non è una parola, è un'improvvisazione musicale. Chi esegue non descrive la carta — la fa vibrare. Chi ascolta non indovina una definizione — riconosce un'atmosfera.</p>
+          </div>
+          <div class="story-aside">
+            <div class="note-card">
+              <p class="label">L'idea in una frase</p>
+              <h3>Non si vince da soli.</h3>
+              <p>In Sonuit il punteggio più alto arriva quando <strong>tutti</strong> riconoscono la carta. La riuscita di chi suona coincide con la riuscita di chi ascolta: il gioco premia la leggibilità condivisa, non la furbizia.</p>
+            </div>
+            <div class="pull-quote">
+              «L'improvvisazione non è giusta o sbagliata: è più o meno riconoscibile.»
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="inner">
+        <div class="section-label">Perché funziona</div>
+        <h2>Tre principi, un'unica esperienza.</h2>
+        <div class="feature-grid">
+          <div class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="12" cy="12" r="8"/><path d="M8 12c1.5-3 6.5-3 8 0-1.5 3-6.5 3-8 0Z"/><circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none"/></svg>
+            </div>
+            <div class="num">I</div>
+            <h3>Ascolto</h3>
+            <p>Prima di suonare si guarda. Prima di rispondere si ascolta. La carta offre un appiglio condiviso: un colore, un gesto, un silenzio da cui partire insieme.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M4 18c2-4 6-6 8-10 2 4 6 6 8 10"/><path d="M7 14c1.5-2 3.5-3 5-5 1.5 2 3.5 3 5 5"/><circle cx="12" cy="7" r="1.5"/></svg>
+            </div>
+            <div class="num">II</div>
+            <h3>Improvvisazione</h3>
+            <p>Nessuna partitura, nessun errore. Voce, corpo, strumenti o silenzio: ogni contributo è legittimo. L'improvvisazione rende la musica accessibile a chiunque, da subito.</p>
+          </div>
+          <div class="feature">
+            <div class="feature-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M7 10a3 3 0 1 0 0-1M17 10a3 3 0 1 1 0-1M12 20a3 3 0 1 0 0-1"/><path d="M9 8l2 6M15 8l-2 6"/></svg>
+            </div>
+            <div class="num">III</div>
+            <h3>Cooperazione</h3>
+            <p>I punti non si tolgono mai. Il gruppo guadagna quando la classe comprende. Anche un mancato riconoscimento diventa occasione per riflettere e ritentare insieme.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="inner cta-band">
+        <div>
+          <div class="section-label">Entra nel gioco</div>
+          <h2>Pronto a far suonare le immagini?</h2>
+          <p>Esplora il mazzo, scopri le regole, oppure entra direttamente nella stanza di gioco con il tuo gruppo.</p>
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-gold" href="regole.html">Leggi le regole</a>
+          <a class="btn btn-solid" href="gioca.html">Apri la stanza di gioco</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">Sonuit</div>
+        <p class="footer-tag">Un gioco cooperativo di improvvisazione musicale.<br>Sguardo, ascolto, voce.</p>
+      </div>
+      <div class="footer-meta">
+        <p>© 2026 Sonuit</p>
+        <p>Progetto didattico — Claudia Buratti</p>
+      </div>
+    </div>
+  </footer>
+  <script src="js/app.js"></script>
+</body>
+</html>
