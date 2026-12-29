@@ -9,7 +9,8 @@ const SESSION_KEY = 'sonuit_session_v1';
 
 function defaultState(){
   return {
-    version: 1,
+    version: 2,
+    phase: 'lobby', // lobby | playing
     players: [], // {name, cardId, joinedAt}
     usedCardIds: [], // cards extracted by players across rounds (no re-entry in new extraction)
     currentRound: 1,
@@ -149,8 +150,6 @@ function showRoom(){
   document.getElementById('room-section').classList.remove('hidden');
   document.getElementById('room-name').textContent = sess.name;
   document.getElementById('room-role').textContent = sess.role === 'master' ? 'Master' : 'Giocatore';
-  document.getElementById('player-view').classList.toggle('hidden', sess.role !== 'player');
-  document.getElementById('master-view').classList.toggle('hidden', sess.role !== 'master');
   render();
 }
 
@@ -158,8 +157,71 @@ function render(){
   const state = loadState();
   const sess = getSession();
   if(!sess) return;
+
+  const waiting = document.getElementById('waiting-view');
+  const playerView = document.getElementById('player-view');
+  const masterView = document.getElementById('master-view');
+  const tableauSection = document.getElementById('tableau-section');
+  const inLobby = state.phase !== 'playing';
+
+  waiting.classList.toggle('hidden', !inLobby);
+  playerView.classList.toggle('hidden', !(sess.role === 'player' && !inLobby));
+  masterView.classList.toggle('hidden', !(sess.role === 'master' && !inLobby));
+  if(tableauSection) tableauSection.classList.toggle('hidden', inLobby);
+
+  if(inLobby){
+    renderWaiting(state, sess);
+    return;
+  }
   if(sess.role === 'player') renderPlayer(state, sess);
   if(sess.role === 'master') renderMaster(state);
+  renderTableau(state, sess);
+}
+
+function renderWaiting(state, sess){
+  const list = document.getElementById('waiting-players-list');
+  const countPill = document.getElementById('waiting-count-pill');
+  const statusText = document.getElementById('waiting-status-text');
+  const desc = document.getElementById('waiting-desc');
+  const startActions = document.getElementById('master-start-actions');
+  const startBtn = document.getElementById('start-game-btn');
+  const startErr = document.getElementById('start-game-error');
+  const gameStatePill = document.getElementById('game-state-pill');
+  if(startErr) startErr.textContent = '';
+
+  countPill.textContent = `${state.players.length} / 6`;
+  if(state.players.length === 0){
+    list.innerHTML = '<li class="muted small" style="padding:10px 0;">Nessun giocatore in attesa.</li>';
+  } else {
+    list.innerHTML = state.players.map(p => `
+      <li class="player-row">
+        <div>
+          <div class="pname">${escapeHtml(p.name)}</div>
+          <div class="pstatus">In sala d'attesa</div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);">Pronto</div>
+      </li>`).join('');
+  }
+
+  const isMaster = sess.role === 'master';
+  startActions.style.display = isMaster ? 'flex' : 'none';
+  if(startBtn){
+    const canStart = state.players.length >= 2 && state.players.length <= 6;
+    startBtn.disabled = !canStart;
+    startBtn.textContent = canStart ? 'Avvia il gioco' : `Avvia il gioco (minimo 2 giocatori)`;
+  }
+
+  if(isMaster){
+    desc.textContent = 'I giocatori stanno entrando. Quando siete pronti, avvia la partita.';
+    statusText.textContent = state.players.length < 2
+      ? 'Attendi almeno 2 giocatori per poter avviare il gioco.'
+      : `Ci sono ${state.players.length} giocatori in sala. Puoi avviare la partita.`;
+    gameStatePill.textContent = state.players.length < 2 ? 'In attesa' : 'Pronta';
+  } else {
+    desc.textContent = 'Sei in sala d\'attesa. Il master avvierà il gioco a breve.';
+    statusText.textContent = 'Il master avvierà il gioco quando tutti i giocatori saranno entrati.';
+    gameStatePill.textContent = 'In attesa';
+  }
 }
 
 function renderPlayer(state, sess){
@@ -484,6 +546,79 @@ function renderMasterVotes(state){
   renderVoteResults(state, container, true);
 }
 
+/* ---------- Tableau ---------- */
+const TOTAL_CELLS = 30;
+function getTableauPos(state){
+  const n = Number(state.tableauPosition || 1);
+  return Math.min(TOTAL_CELLS, Math.max(1, isFinite(n) ? n : 1));
+}
+function milestoneLabel(n){
+  const map = {1:'Partenza', 5:'Ascolto', 10:'Eco', 15:'Intreccio', 20:'Armonia', 25:'Volo', 30:'Traguardo'};
+  return map[n] || '';
+}
+function pawnSvg(){
+  return `<svg class="pawn" viewBox="0 0 24 24" aria-label="Segnalino" role="img">
+    <defs><radialGradient id="pg" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#f2d98a"/><stop offset="100%" stop-color="#a06a2a"/></radialGradient></defs>
+    <circle cx="12" cy="6.5" r="3.5" fill="url(#pg)" stroke="#7a5220" stroke-width=".6"/>
+    <path d="M9 10 C9 10 7.5 12 7 15 L5.5 20 L18.5 20 L17 15 C16.5 12 15 10 15 10 Z" fill="url(#pg)" stroke="#7a5220" stroke-width=".6"/>
+    <ellipse cx="12" cy="20.2" rx="7" ry="1.6" fill="#7a5220" opacity=".35"/>
+  </svg>`;
+}
+function renderTableau(state, sess){
+  const pathEl = document.getElementById('tableau-path');
+  if(!pathEl) return;
+  const pos = getTableauPos(state);
+  let html = '';
+  for(let i=1;i<=TOTAL_CELLS;i++){
+    const active = i === pos;
+    const start = i === 1;
+    const end = i === TOTAL_CELLS;
+    const milestone = [5,10,15,20,25].includes(i);
+    const label = milestoneLabel(i);
+    const classes = ['tableau-cell', start?'start':'', end?'end':'', milestone?'milestone':'', active?'active':''].filter(Boolean).join(' ');
+    html += `<div class="${classes}" ${active?'aria-current="true"':''}>
+      <span class="cell-num">${i}</span>
+      ${label ? `<span style="font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:#8a7a60;margin-top:2px;text-align:center;line-height:1.2;">${label}</span>` : '<span style="height:10px;"></span>'}
+      ${active ? pawnSvg() : '<span style="height:28px;margin-top:6px;display:block;"></span>'}
+    </div>`;
+  }
+  pathEl.innerHTML = html;
+  const pill = document.getElementById('tableau-pos-pill');
+  if(pill) pill.textContent = `Casella ${pos} / ${TOTAL_CELLS}`;
+  const status = document.getElementById('tableau-status');
+  if(status) status.innerHTML = `Posizione attuale: <strong>casella ${pos}</strong> di ${TOTAL_CELLS}.` + (pos >= TOTAL_CELLS ? ' <span style="color:#6e3b3b;">Traguardo raggiunto!</span>' : '');
+
+  const isMaster = sess && sess.role === 'master';
+  const controls = document.getElementById('tableau-master-controls');
+  if(controls) controls.classList.toggle('hidden', !isMaster);
+  document.querySelectorAll('[data-move]').forEach(btn => {
+    const step = Number(btn.getAttribute('data-move'));
+    btn.disabled = !isMaster || pos >= TOTAL_CELLS || (pos + step > TOTAL_CELLS);
+  });
+  const resetBtn = document.getElementById('tableau-reset-btn');
+  if(resetBtn) resetBtn.disabled = !isMaster;
+}
+
+function movePawn(step){
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  const state = loadState();
+  const pos = getTableauPos(state);
+  if(pos >= TOTAL_CELLS) return;
+  state.tableauPosition = Math.min(TOTAL_CELLS, pos + step);
+  saveState(state);
+  render();
+}
+
+function resetTableau(){
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  const state = loadState();
+  state.tableauPosition = 1;
+  saveState(state);
+  render();
+}
+
 /* ---------- Actions ---------- */
 function drawMyCard(){
   const sess = getSession();
@@ -551,9 +686,28 @@ function fullReset(){
 }
 
 /* ---------- Bindings ---------- */
+function startGame(){
+  const state = loadState();
+  const err = document.getElementById('start-game-error');
+  if(err) err.textContent = '';
+  if(state.players.length < 2){
+    if(err) err.textContent = 'Servono almeno 2 giocatori per avviare il gioco.';
+    return;
+  }
+  if(state.players.length > 6){
+    if(err) err.textContent = 'Massimo 6 giocatori.';
+    return;
+  }
+  state.phase = 'playing';
+  saveState(state);
+  render();
+}
+
 function bindRoom(){
   const logoutBtn = document.getElementById('logout-btn');
   if(logoutBtn) logoutBtn.addEventListener('click', logout);
+  const startBtn = document.getElementById('start-game-btn');
+  if(startBtn) startBtn.addEventListener('click', startGame);
   const drawBtn = document.getElementById('draw-btn');
   if(drawBtn) drawBtn.addEventListener('click', drawMyCard);
   const revealBtn = document.getElementById('reveal-quartet-btn');
@@ -564,6 +718,12 @@ function bindRoom(){
   if(newRoundBtn) newRoundBtn.addEventListener('click', newRoundExtraction);
   const fullResetBtn = document.getElementById('full-reset-btn');
   if(fullResetBtn) fullResetBtn.addEventListener('click', fullReset);
+
+  document.querySelectorAll('[data-move]').forEach(btn => {
+    btn.addEventListener('click', () => movePawn(Number(btn.getAttribute('data-move'))));
+  });
+  const tReset = document.getElementById('tableau-reset-btn');
+  if(tReset) tReset.addEventListener('click', resetTableau);
 
   // also allow clicking the back image to draw
   document.addEventListener('click', (e) => {

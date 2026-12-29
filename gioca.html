@@ -20,7 +20,7 @@
         <a href="regole.html">Le regole</a>
         <a href="mazzo.html">Il mazzo</a>
         <a href="gioca.html" class="active">Gioca</a>
-        <a href="tableau.html">Tableau</a>
+        <a href="gioca.html#tableau-section">Tableau</a>
       </nav>
     </div>
   </header>
@@ -30,49 +30,7 @@
       <div class="inner">
         <p class="eyebrow">La stanza di gioco</p>
         <h1>Estrai. Ascolta.<br><em>Riconosci.</em></h1>
-        <p class="lead">Estrai una carta dal mazzo, oppure entra nella stanza per giocare in gruppo con master e giocatori. Le carte estratte non rientrano nel mazzo.</p>
-      </div>
-    </section>
-
-    <section class="section" id="solo-section">
-      <div class="inner">
-        <div class="section-label">Generatore</div>
-        <h2>Estrazione casuale</h2>
-        <p>Clicca sul dorso per estrarre una carta. L'estrazione è senza reimmissione: le carte già uscite non possono tornare nel mazzo finché non premi reset.</p>
-        <div class="play-layout">
-          <div class="play-card-stage">
-            <div class="play-card-frame" id="solo-card-frame" role="button" tabindex="0" aria-label="Clicca per estrarre una carta">
-              <div class="card-face" id="solo-card-face">
-                <img src="assets/img/dorso.jpg" alt="Dorso carta Sonuit" id="solo-card-img">
-              </div>
-            </div>
-            <p class="play-card-hint" id="solo-hint">Clicca sulla carta per scoprire il fronte</p>
-          </div>
-          <div class="play-panel">
-            <div class="play-status" id="solo-status">Dorso — pronto all'estrazione</div>
-            <h2 id="solo-title">La carta attende.</h2>
-            <p id="solo-desc">Il mazzo è chiuso. Quando sei pronto, clicca sul dorso: una carta emergerà a caso. Lascia che l'immagine suggerisca un suono, un ritmo, un'atmosfera.</p>
-            <div class="play-meta">
-              <div class="meta-item">
-                <span class="meta-label">Carte nel mazzo</span>
-                <span class="meta-value" id="solo-remaining">16</span>
-              </div>
-              <div class="meta-item">
-                <span class="meta-label">Carte estratte</span>
-                <span class="meta-value" id="solo-drawn-count">0</span>
-              </div>
-            </div>
-            <div class="play-actions">
-              <button class="btn btn-solid" id="solo-draw-btn" type="button">Estrai una carta</button>
-              <button class="btn" id="solo-reset-btn" type="button">Reset estrazione</button>
-            </div>
-            <div class="history">
-              <h3>Carte uscite</h3>
-              <ul class="history-list" id="solo-history"></ul>
-              <p class="history-empty" id="solo-history-empty">Nessuna carta estratta.</p>
-            </div>
-          </div>
-        </div>
+        <p class="lead">Accedi come master o come giocatore per entrare nella stanza di Sonuit. Il master avvia la partita quando i giocatori sono pronti.</p>
       </div>
     </section>
 
@@ -80,12 +38,12 @@
       <div class="inner">
         <div class="section-label">Accesso</div>
         <h2>Entra nella stanza</h2>
-        <p>Il master conduce la partita. I giocatori base entrano con il proprio nome (minimo 2, massimo 6). Per giocare in più persone su questo dispositivo, apri questa pagina in più schede.</p>
+        <p>Accedi per giocare. Il master conduce la partita; i giocatori base entrano con il proprio nome e attendono in sala d'attesa.</p>
         <div class="auth-layout">
           <div class="auth-card master">
             <p class="label">Conduttore</p>
             <h3>Master</h3>
-            <p>Accedi per gestire il mazzo, vedere le estrazioni, comporre le quaterne e guidare la votazione.</p>
+            <p>Accedi per vedere la sala d'attesa, avviare la partita e gestire il mazzo.</p>
             <div class="field">
               <label for="master-user">Nome utente</label>
               <input id="master-user" type="text" autocomplete="username" placeholder="Nome utente">
@@ -100,14 +58,14 @@
           <div class="auth-card">
             <p class="label">Giocatore</p>
             <h3>Utente base</h3>
-            <p>Entra con il tuo nome per estrarre la tua carta e partecipare alla votazione.</p>
+            <p>Entra con il tuo nome. Resterai in sala d'attesa finché il master non avvia il gioco.</p>
             <div class="field">
               <label for="player-name">Nome utente</label>
               <input id="player-name" type="text" autocomplete="nickname" placeholder="Il tuo nome" maxlength="24">
             </div>
             <button class="btn btn-gold" id="player-login-btn" type="button">Entra come giocatore</button>
             <div class="form-error" id="player-error" aria-live="polite"></div>
-            <p class="form-note">Nessuna password richiesta. Il nome deve essere unico nella stanza.</p>
+            <p class="form-note">Nessuna password richiesta. Il nome deve essere unico nella stanza (minimo 2, massimo 6 giocatori).</p>
           </div>
         </div>
       </div>
@@ -122,6 +80,40 @@
           </div>
           <div class="btn-row" style="margin-top:0;">
             <button class="btn" id="logout-btn" type="button">Esci</button>
+          </div>
+        </div>
+
+        <!-- WAITING ROOM -->
+        <div id="waiting-view" class="hidden">
+          <div class="room-layout">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Sala d'attesa</h3>
+                  <p id="waiting-desc">In attesa che il master avvii la partita.</p>
+                </div>
+                <span class="pill" id="waiting-count-pill">0 / 6</span>
+              </div>
+              <ul class="players-list" id="waiting-players-list"></ul>
+              <p class="form-note" id="waiting-note">Servono almeno 2 giocatori per iniziare (massimo 6).</p>
+              <div class="play-actions" id="master-start-actions" style="display:none;">
+                <button class="btn btn-solid" id="start-game-btn" type="button">Avvia il gioco</button>
+              </div>
+              <div class="form-error" id="start-game-error" aria-live="polite"></div>
+            </div>
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Stato partita</h3>
+                  <p>Qui vedi quando la partita è pronta per iniziare.</p>
+                </div>
+                <span class="pill" id="game-state-pill">In attesa</span>
+              </div>
+              <div class="my-card-placeholder" style="min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+                <span class="ph-icon">✦</span>
+                <p id="waiting-status-text">Il master avvierà il gioco quando tutti i giocatori saranno entrati.</p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -229,6 +221,41 @@
             </div>
           </div>
         </div>
+
+        <!-- TABLEAU (shared, visible during play) -->
+        <div id="tableau-section" class="hidden" style="margin-top:36px;">
+          <div class="panel">
+            <div class="panel-header">
+              <div>
+                <h3>Tableau di gioco</h3>
+                <p>30 caselle, un segnalino. Il master fa avanzare il gruppo al termine di ogni round.</p>
+              </div>
+              <span class="pill" id="tableau-pos-pill">Casella 1 / 30</span>
+            </div>
+            <div class="tableau-board" id="tableau-board" style="margin-top:8px;">
+              <div class="tableau-path" id="tableau-path" aria-label="Percorso di 30 caselle"></div>
+              <div class="tableau-legend">
+                <span><span class="legend-dot" style="background:rgba(184,145,79,.25);"></span>Partenza</span>
+                <span><span class="legend-dot" style="background:rgba(63,95,82,.18);"></span>Tappa</span>
+                <span><span class="legend-dot" style="background:rgba(110,59,59,.12);"></span>Arrivo</span>
+                <span><span class="legend-dot" style="background:#fffaf0;border-color:#b8914f;"></span>Posizione attuale</span>
+              </div>
+            </div>
+            <div id="tableau-master-controls" class="hidden" style="margin-top:24px;padding-top:20px;border-top:1px solid var(--line);">
+              <p class="small muted" style="margin:0 0 14px;">Controlli master: scegli di quante caselle avanzare.</p>
+              <div class="move-buttons" id="move-buttons">
+                <button class="move-btn" data-move="1" type="button">1</button>
+                <button class="move-btn" data-move="2" type="button">2</button>
+                <button class="move-btn" data-move="3" type="button">3</button>
+                <button class="move-btn" data-move="4" type="button">4</button>
+              </div>
+              <div class="play-actions" style="margin-top:16px;">
+                <button class="btn" id="tableau-reset-btn" type="button">Riporta il segnalino al via</button>
+              </div>
+            </div>
+            <p class="status-line" id="tableau-status" style="margin-top:16px;"></p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -247,105 +274,6 @@
   </footer>
   <script src="js/deck.js"></script>
   <script src="js/app.js"></script>
-  <script src="js/game.js"></script>
-  <script>
-    (function(){
-      const SOLO_KEY = 'sonuit_solo_draw_v1';
-      function loadSolo(){
-        try{ return JSON.parse(localStorage.getItem(SOLO_KEY) || '{"remaining":[],"drawn":[]}'); }catch(e){ return {remaining:[],drawn:[]}; }
-      }
-      function saveSolo(s){ localStorage.setItem(SOLO_KEY, JSON.stringify(s)); }
-      function freshSolo(){
-        return {remaining: SONUIT_CARDS.map(c=>c.id), drawn:[], current:null, revealed:false};
-      }
-      function getSolo(){
-        const s = loadSolo();
-        if(!s.remaining || !s.drawn || (s.remaining.length===0 && s.drawn.length===0)){
-          const f = freshSolo(); saveSolo(f); return f;
-        }
-        return s;
-      }
 
-      const frame = document.getElementById('solo-card-frame');
-      const face = document.getElementById('solo-card-face');
-      const status = document.getElementById('solo-status');
-      const title = document.getElementById('solo-title');
-      const desc = document.getElementById('solo-desc');
-      const remainingEl = document.getElementById('solo-remaining');
-      const drawnCountEl = document.getElementById('solo-drawn-count');
-      const hint = document.getElementById('solo-hint');
-      const drawBtn = document.getElementById('solo-draw-btn');
-      const resetBtn = document.getElementById('solo-reset-btn');
-      const history = document.getElementById('solo-history');
-      const historyEmpty = document.getElementById('solo-history-empty');
-
-      function renderSolo(){
-        const s = getSolo();
-        remainingEl.textContent = s.remaining.length;
-        drawnCountEl.textContent = s.drawn.length;
-
-        if(s.current && s.revealed){
-          const card = SONUIT_CARDS.find(c=>c.id===s.current);
-          if(card){
-            face.innerHTML = card.svg;
-            status.textContent = 'Carta rivelata';
-            status.className = 'play-status revealed';
-            title.textContent = card.title;
-            desc.textContent = 'Osserva l\'immagine: quale suono potrebbe abitarla? Quale ritmo, quale voce, quale silenzio? Quando vuoi, estrai un\'altra carta.';
-            hint.textContent = 'Puoi estrarre un\'altra carta con il pulsante';
-          }
-        } else {
-          face.innerHTML = '<img src="assets/img/dorso.jpg" alt="Dorso carta Sonuit">';
-          status.textContent = 'Dorso — pronto all\'estrazione';
-          status.className = 'play-status';
-          title.textContent = 'La carta attende.';
-          desc.textContent = s.remaining.length === 0
-            ? 'Il mazzo è esaurito. Premi "Reset estrazione" per ricominciare.'
-            : 'Il mazzo è chiuso. Quando sei pronto, clicca sul dorso: una carta emergerà a caso. Lascia che l\'immagine suggerisca un suono.';
-          hint.textContent = s.remaining.length === 0 ? 'Mazzo esaurito — premi reset' : 'Clicca sulla carta per scoprire il fronte';
-        }
-
-        drawBtn.disabled = s.remaining.length === 0;
-        drawBtn.textContent = s.remaining.length === 0 ? 'Mazzo esaurito' : (s.revealed ? 'Estrai un\'altra carta' : 'Estrai una carta');
-
-        history.innerHTML = '';
-        const drawnCards = s.drawn.map(id => SONUIT_CARDS.find(c=>c.id===id)).filter(Boolean);
-        if(drawnCards.length === 0){
-          historyEmpty.style.display = 'block';
-        } else {
-          historyEmpty.style.display = 'none';
-          drawnCards.slice().reverse().forEach(c => {
-            const li = document.createElement('li');
-            li.textContent = c.title;
-            history.appendChild(li);
-          });
-        }
-      }
-
-      function drawSolo(){
-        const s = getSolo();
-        if(s.remaining.length === 0) return;
-        const idx = Math.floor(Math.random() * s.remaining.length);
-        const id = s.remaining.splice(idx, 1)[0];
-        s.current = id;
-        s.revealed = true;
-        s.drawn.push(id);
-        saveSolo(s);
-        renderSolo();
-      }
-
-      function resetSolo(){
-        saveSolo(freshSolo());
-        renderSolo();
-      }
-
-      frame.addEventListener('click', drawSolo);
-      frame.addEventListener('keydown', (e) => { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); drawSolo(); } });
-      drawBtn.addEventListener('click', drawSolo);
-      resetBtn.addEventListener('click', resetSolo);
-
-      renderSolo();
-    })();
-  </script>
 </body>
 </html>
