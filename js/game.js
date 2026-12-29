@@ -703,13 +703,20 @@ function renderMasterVotes(state){
 
 /* ---------- Tableau ---------- */
 const TOTAL_CELLS = 30;
+// Positions (left%, top%) for each numbered square on assets/img/tableau.jpg.
+// Tuned as a winding path overlay; adjust values if you replace the image.
+const TABLEAU_POSITIONS = {
+  1:[10.5,84.5], 2:[17.5,82.0], 3:[24.5,78.5], 4:[31.5,74.5], 5:[38.5,71.0],
+  6:[45.5,68.0], 7:[52.5,64.5], 8:[59.5,61.5], 9:[66.5,58.0], 10:[73.5,55.0],
+  11:[79.5,50.0], 12:[75.0,43.5], 13:[68.0,40.0], 14:[61.0,38.0], 15:[54.0,36.5],
+  16:[47.0,36.0], 17:[40.0,36.5], 18:[33.0,38.5], 19:[26.0,42.0], 20:[20.0,47.5],
+  21:[22.5,54.0], 22:[29.5,57.0], 23:[36.5,57.5], 24:[43.5,56.0], 25:[50.5,53.5],
+  26:[57.5,51.0], 27:[64.0,47.5], 28:[69.5,42.5], 29:[72.0,35.5], 30:[76.0,28.5]
+};
+
 function getTableauPos(state){
   const n = Number(state.tableauPosition || 1);
   return Math.min(TOTAL_CELLS, Math.max(1, isFinite(n) ? n : 1));
-}
-function milestoneLabel(n){
-  const map = {1:'Partenza', 5:'Ascolto', 10:'Eco', 15:'Intreccio', 20:'Armonia', 25:'Volo', 30:'Traguardo'};
-  return map[n] || '';
 }
 function pawnSvg(){
   return `<svg class="pawn" viewBox="0 0 24 24" aria-label="Segnalino" role="img">
@@ -725,16 +732,14 @@ function renderTableau(state, sess){
   const pos = getTableauPos(state);
   let html = '';
   for(let i=1;i<=TOTAL_CELLS;i++){
+    const p = TABLEAU_POSITIONS[i] || [5 + i*2, 50];
     const active = i === pos;
     const start = i === 1;
     const end = i === TOTAL_CELLS;
-    const milestone = [5,10,15,20,25].includes(i);
-    const label = milestoneLabel(i);
-    const classes = ['tableau-cell', start?'start':'', end?'end':'', milestone?'milestone':'', active?'active':''].filter(Boolean).join(' ');
-    html += `<div class="${classes}" ${active?'aria-current="true"':''}>
-      <span class="cell-num">${i}</span>
-      ${label ? `<span style="font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:#8a7a60;margin-top:2px;text-align:center;line-height:1.2;">${label}</span>` : '<span style="height:10px;"></span>'}
-      ${active ? pawnSvg() : '<span style="height:28px;margin-top:6px;display:block;"></span>'}
+    const classes = ['tableau-marker', start?'start':'', end?'end':'', active?'active':''].filter(Boolean).join(' ');
+    html += `<div class="${classes}" style="left:${p[0]}%;top:${p[1]}%;" ${active?'aria-current="true"':''} title="Casella ${i}">
+      <span class="marker-num">${i}</span>
+      ${active ? pawnSvg() : ''}
     </div>`;
   }
   pathEl.innerHTML = html;

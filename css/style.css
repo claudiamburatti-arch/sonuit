@@ -595,3 +595,33 @@ body::before{
   .play-card-stage{min-height:420px;padding:22px}
   .auth-card,.panel,.master-login-inline,.move-panel{padding:22px}
 }
+
+/* Tableau image overlay */
+.tableau-image-board{padding:20px;}
+.tableau-image-wrap{position:relative;width:100%;max-width:980px;margin:0 auto;}
+.tableau-image{width:100%;height:auto;display:block;border-radius:6px;border:1px solid rgba(184,145,79,.35);box-shadow:0 10px 30px rgba(0,0,0,.2);}
+.tableau-markers{position:absolute;inset:0;z-index:2;pointer-events:none;}
+.tableau-marker{
+  position:absolute;transform:translate(-50%,-50%);
+  width:3.2%;aspect-ratio:1;min-width:22px;
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:"Cinzel",serif;font-size:clamp(8px,0.9vw,12px);line-height:1;
+  color:#f6ecd3;background:rgba(30,45,72,.35);
+  border:1px solid rgba(246,236,211,.35);
+  box-shadow:0 1px 4px rgba(0,0,0,.25);
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+}
+.tableau-marker.start{background:rgba(184,145,79,.35);border-color:rgba(255,230,160,.8);color:#fff8df;}
+.tableau-marker.end{background:rgba(110,59,59,.4);border-color:rgba(255,210,180,.7);color:#fff3e8;}
+.tableau-marker.active{
+  background:rgba(255,248,225,.92);color:#6a4a16;border-color:#f0d37a;
+  box-shadow:0 0 0 2px rgba(240,211,122,.35), 0 6px 14px rgba(0,0,0,.35);
+  transform:translate(-50%,-50%) scale(1.15);z-index:5;
+}
+.tableau-marker .pawn{width:70%;height:70%;margin:0;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
+.tableau-marker .marker-num{position:relative;z-index:2;}
+.tableau-marker.active .marker-num{opacity:0;}
+@media(max-width:700px){
+  .tableau-image-board{padding:10px;}
+  .tableau-marker{min-width:16px;font-size:7px;border-width:.5px;}
+}
