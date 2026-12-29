@@ -1,45 +1,67 @@
 /**
- * Sonuit room game logic.
- * Storage key holds the shared room state. Since the site is static (no backend),
- * multi-user works across tabs/windows of the same browser/origin using localStorage + storage events.
- * This is documented in the UI.
+ * Sonuit room game logic (multi-device).
+ * Uses ntfy.sh as a lightweight message bus (no API key, static-site friendly).
+ * - Master is the authority: receives actions and publishes full state snapshots.
+ * - Players send actions and listen for state snapshots.
+ * Room code identifies the shared ntfy topic: sonuit-game-<code>.
  */
-const STORE_KEY = 'sonuit_room_v1';
-const SESSION_KEY = 'sonuit_session_v1';
+const SESSION_KEY = 'sonuit_session_v2';
+const NTFY_BASE = 'https://ntfy.sh';
 
-function defaultState(){
+function roomTopic(code){ return `sonuit-game-${String(code||'').toLowerCase().trim()}`; }
+
+function defaultState(code){
   return {
-    version: 2,
+    version: 3,
+    roomCode: code || '',
     phase: 'lobby', // lobby | playing
     players: [], // {name, cardId, joinedAt}
     usedCardIds: [], // cards extracted by players across rounds (no re-entry in new extraction)
     currentRound: 1,
     selectedPlayerName: null, // master focus
-    quartet: { playerName: null, cardIds: [], revealed: false },
+    quartet: { playerName: null, cardIds: [], revealed: false, playerCardId: null },
     votes: {}, // playerName -> cardId
     tableauPosition: 1,
     updatedAt: Date.now()
   };
 }
 
-function loadState(){
+let _state = null;
+let _pollTimer = null;
+let _lastSeenId = '';
+let _lastPublishedAt = 0;
+const STATE_CACHE_PREFIX = 'sonuit_state_';
+const SEEN_ACTIONS_PREFIX = 'sonuit_seen_actions_';
+const _seenMsgIds = new Set();
+let _seenActionIds = new Set();
+
+function loadSeenActions(code){
   try{
-    const raw = localStorage.getItem(STORE_KEY);
-    if(!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return Object.assign(defaultState(), parsed);
-  }catch(e){
-    return defaultState();
-  }
+    const raw = localStorage.getItem(SEEN_ACTIONS_PREFIX + String(code||'').toUpperCase());
+    const arr = raw ? JSON.parse(raw) : [];
+    return new Set(Array.isArray(arr) ? arr.slice(-300) : []);
+  }catch(e){ return new Set(); }
 }
-function saveState(state){
-  state.updatedAt = Date.now();
-  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+function persistSeenActions(code){
+  try{
+    const arr = Array.from(_seenActionIds).slice(-300);
+    localStorage.setItem(SEEN_ACTIONS_PREFIX + String(code||'').toUpperCase(), JSON.stringify(arr));
+  }catch(e){}
 }
-function resetState(){
-  const s = defaultState();
-  saveState(s);
-  return s;
+
+function cacheKey(code){ return STATE_CACHE_PREFIX + String(code||'').toUpperCase(); }
+function cacheState(state){
+  try{ if(state && state.roomCode) localStorage.setItem(cacheKey(state.roomCode), JSON.stringify(state)); }catch(e){}
+}
+function loadCachedState(code){
+  try{ const raw = localStorage.getItem(cacheKey(code)); if(!raw) return null; return JSON.parse(raw); }catch(e){ return null; }
+}
+
+function getState(){ return _state; }
+function setState(s){
+  _state = Object.assign(defaultState(s?.roomCode||_state?.roomCode||''), s || {});
+  cacheState(_state);
+  return _state;
 }
 
 function loadSession(){
@@ -47,6 +69,119 @@ function loadSession(){
 }
 function saveSession(sess){ localStorage.setItem(SESSION_KEY, JSON.stringify(sess)); }
 function clearSession(){ localStorage.removeItem(SESSION_KEY); }
+
+function makeRoomCode(){
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for(let i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  return out;
+}
+
+async function ntfyPublish(code, payload){
+  const topic = roomTopic(code);
+  const body = JSON.stringify(payload);
+  const res = await fetch(`${NTFY_BASE}/${encodeURIComponent(topic)}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body
+  });
+  if(!res.ok) throw new Error('Publish failed: ' + res.status);
+  const data = await res.json().catch(()=>null);
+  return data;
+}
+
+async function publishState(state){
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  _lastPublishedAt = Date.now();
+  await ntfyPublish(sess.roomCode, {type:'state', state});
+}
+
+function actionId(){
+  return 'a_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+}
+
+async function sendAction(action){
+  const sess = getSession();
+  if(!sess || !sess.roomCode) return;
+  const payloadAction = Object.assign({actionId: actionId(), from: sess.name, ts: Date.now()}, action);
+  await ntfyPublish(sess.roomCode, {type:'action', action: payloadAction});
+}
+
+async function pollOnce(){
+  const sess = getSession();
+  if(!sess || !sess.roomCode) return;
+  const topic = roomTopic(sess.roomCode);
+  // poll recent messages and dedupe client-side (avoids missing messages with id cursor)
+  const url = `${NTFY_BASE}/${encodeURIComponent(topic)}/json?since=30m&poll=1`;
+  let res;
+  try{ res = await fetch(url, {cache:'no-store'}); }catch(e){ return; }
+  if(!res.ok) return;
+  const text = await res.text();
+  if(!text) return;
+  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
+  const messages = [];
+  for(const line of lines){
+    let msg;
+    try{ msg = JSON.parse(line); }catch(e){ continue; }
+    if(!msg || msg.event !== 'message' || !msg.id) continue;
+    if(_seenMsgIds.has(msg.id)) continue;
+    messages.push(msg);
+  }
+  // process in chronological order
+  messages.sort((a,b)=>(a.time||0)-(b.time||0));
+  for(const msg of messages){
+    _seenMsgIds.add(msg.id);
+    let payload;
+    try{ payload = JSON.parse(msg.message); }catch(e){ continue; }
+    await handlePayload(payload);
+  }
+}
+
+async function handlePayload(payload){
+  if(!payload || !payload.type) return;
+  const sess = getSession();
+  if(!sess) return;
+
+  if(payload.type === 'state' && payload.state){
+    setState(payload.state);
+    render();
+    return;
+  }
+
+  if(payload.type === 'action' && payload.action && sess.role === 'master'){
+    const aid = payload.action.actionId;
+    if(aid && _seenActionIds.has(aid)) return;
+    if(aid) _seenActionIds.add(aid);
+    const changed = applyAction(_state || defaultState(sess.roomCode), payload.action);
+    if(changed){
+      setState(_state);
+      render();
+      try{ await publishState(_state); }catch(e){ /* will retry on next action */ }
+    } else {
+      // still publish state periodically? no, but helps resync
+      if(_state && (Date.now() - _lastPublishedAt > 5000)){
+        try{ await publishState(_state); }catch(e){}
+      }
+    }
+  }
+}
+
+function startPolling(){
+  stopPolling();
+  pollOnce();
+  _pollTimer = setInterval(async () => {
+    await pollOnce();
+    // master heartbeat: republish state occasionally so late joiners sync
+    const sess = getSession();
+    if(sess && sess.role === 'master' && _state && (Date.now() - _lastPublishedAt > 10000)){
+      try{ await publishState(_state); }catch(e){}
+    }
+  }, 2000);
+}
+function stopPolling(){
+  if(_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
+}
 
 function getSession(){ return loadSession(); }
 function isMaster(){ const s=getSession(); return s && s.role==='master'; }
@@ -94,11 +229,13 @@ function bindAuth(){
   if(pBtn) pBtn.addEventListener('click', playerLogin);
   const pInput = document.getElementById('player-name');
   if(pInput) pInput.addEventListener('keydown', e=>{ if(e.key==='Enter') playerLogin(); });
+  const pCode = document.getElementById('player-code');
+  if(pCode) pCode.addEventListener('keydown', e=>{ if(e.key==='Enter') playerLogin(); });
   const pass = document.getElementById('master-pass');
   if(pass) pass.addEventListener('keydown', e=>{ if(e.key==='Enter') masterLogin(); });
 }
 
-function masterLogin(){
+async function masterLogin(){
   const user = (document.getElementById('master-user').value || '').trim();
   const pass = (document.getElementById('master-pass').value || '');
   const err = document.getElementById('master-error');
@@ -107,38 +244,58 @@ function masterLogin(){
     err.textContent = 'Credenziali non valide. Usa nome utente e password corretti.';
     return;
   }
-  saveSession({role:'master', name:'Claster'});
-  showRoom();
-}
-
-function playerLogin(){
-  const name = (document.getElementById('player-name').value || '').trim();
-  const err = document.getElementById('player-error');
-  err.textContent = '';
-  if(!name){ err.textContent = 'Inserisci un nome utente.'; return; }
-  if(name.toLowerCase() === 'claster'){ err.textContent = 'Questo nome è riservato al master.'; return; }
-  const state = loadState();
-  const existing = state.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
-  if(!existing && state.players.length >= 6){
-    err.textContent = 'La stanza è piena (massimo 6 giocatori).';
+  const roomCode = makeRoomCode();
+  const state = defaultState(roomCode);
+  setState(state);
+  _seenActionIds = new Set();
+  saveSession({role:'master', name:'Claster', roomCode});
+  try{
+    await publishState(state);
+  }catch(e){
+    err.textContent = 'Impossibile creare la partita online. Controlla la connessione e riprova.';
+    clearSession();
     return;
   }
-  ensurePlayer(state, name);
-  // keep selected player if master had one
-  saveState(state);
-  saveSession({role:'player', name: existing ? existing.name : name});
   showRoom();
+  startPolling();
+}
+
+async function playerLogin(){
+  const name = (document.getElementById('player-name').value || '').trim();
+  const roomCode = (document.getElementById('player-code').value || '').trim().toUpperCase();
+  const err = document.getElementById('player-error');
+  err.textContent = '';
+  if(!roomCode){ err.textContent = 'Inserisci il codice partita.'; return; }
+  if(!name){ err.textContent = 'Inserisci un nome utente.'; return; }
+  if(name.toLowerCase() === 'claster'){ err.textContent = 'Questo nome è riservato al master.'; return; }
+
+  saveSession({role:'player', name, roomCode});
+  setState(defaultState(roomCode));
+  showRoom();
+  startPolling();
+  try{
+    await sendAction({kind:'join', name});
+  }catch(e){
+    err.textContent = 'Impossibile contattare la partita. Verifica il codice e la connessione.';
+    stopPolling();
+    clearSession();
+    document.getElementById('room-section').classList.add('hidden');
+    document.getElementById('auth-section').classList.remove('hidden');
+    return;
+  }
 }
 
 function logout(){
-  const sess = getSession();
-  // keep player in room list (their draw remains) but clear session
+  stopPolling();
   clearSession();
+  _state = null;
+  _lastSeenId = '';
   document.getElementById('room-section').classList.add('hidden');
   document.getElementById('auth-section').classList.remove('hidden');
-  document.getElementById('master-user').value = '';
-  document.getElementById('master-pass').value = '';
-  document.getElementById('player-name').value = '';
+  const mu = document.getElementById('master-user'); if(mu) mu.value='';
+  const mp = document.getElementById('master-pass'); if(mp) mp.value='';
+  const pn = document.getElementById('player-name'); if(pn) pn.value='';
+  const pc = document.getElementById('player-code'); if(pc) pc.value='';
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -150,13 +307,29 @@ function showRoom(){
   document.getElementById('room-section').classList.remove('hidden');
   document.getElementById('room-name').textContent = sess.name;
   document.getElementById('room-role').textContent = sess.role === 'master' ? 'Master' : 'Giocatore';
+  const codeEl = document.getElementById('room-code-display');
+  if(codeEl) codeEl.textContent = sess.roomCode || '';
   render();
 }
 
+let _lastJoinTry = 0;
+function maybeAutoJoin(state, sess){
+  if(!sess || sess.role !== 'player') return;
+  const me = state.players.find(p=>p.name.toLowerCase()===sess.name.toLowerCase());
+  if(me) return;
+  // only auto-join in lobby (after reset/full reset players need to re-enter)
+  if(state.phase !== 'lobby') return;
+  const now = Date.now();
+  if(now - _lastJoinTry < 5000) return;
+  _lastJoinTry = now;
+  playerSend({kind:'join', name: sess.name});
+}
+
 function render(){
-  const state = loadState();
+  const state = getState() || defaultState(getSession()?.roomCode || '');
   const sess = getSession();
   if(!sess) return;
+  maybeAutoJoin(state, sess);
 
   const waiting = document.getElementById('waiting-view');
   const playerView = document.getElementById('player-view');
@@ -175,6 +348,8 @@ function render(){
   }
   if(sess.role === 'player') renderPlayer(state, sess);
   if(sess.role === 'master') renderMaster(state);
+  const mcode = document.getElementById('master-room-code-inline');
+  if(mcode) mcode.textContent = state.roomCode || sess.roomCode || '';
   renderTableau(state, sess);
 }
 
@@ -205,6 +380,10 @@ function renderWaiting(state, sess){
 
   const isMaster = sess.role === 'master';
   startActions.style.display = isMaster ? 'flex' : 'none';
+  const codeBox = document.getElementById('master-code-box');
+  const codeEl = document.getElementById('waiting-room-code');
+  if(codeBox) codeBox.classList.toggle('hidden', !isMaster);
+  if(codeEl) codeEl.textContent = state.roomCode || sess.roomCode || '';
   if(startBtn){
     const canStart = state.players.length >= 2 && state.players.length <= 6;
     startBtn.disabled = !canStart;
@@ -212,7 +391,7 @@ function renderWaiting(state, sess){
   }
 
   if(isMaster){
-    desc.textContent = 'I giocatori stanno entrando. Quando siete pronti, avvia la partita.';
+    desc.textContent = 'Condividi il codice partita con i giocatori. Quando siete pronti, avvia la partita.';
     statusText.textContent = state.players.length < 2
       ? 'Attendi almeno 2 giocatori per poter avviare il gioco.'
       : `Ci sono ${state.players.length} giocatori in sala. Puoi avviare la partita.`;
@@ -234,11 +413,12 @@ function renderPlayer(state, sess){
   const note = document.getElementById('player-draw-note');
 
   if(!player){
-    // player was removed by reset; re-add
-    const s = loadState();
-    ensurePlayer(s, sess.name);
-    saveState(s);
-    return render();
+    // waiting for master state sync / join acceptance
+    const placeholder = document.getElementById('player-placeholder');
+    const display = document.getElementById('player-card-display');
+    if(placeholder){ placeholder.classList.remove('hidden'); placeholder.innerHTML = '<p style="padding:30px;color:var(--muted);text-align:center;">In attesa di sincronizzazione con la partita...</p>'; }
+    if(display){ display.classList.add('hidden'); display.innerHTML=''; }
+    return;
   }
 
   if(player.cardId){
@@ -313,12 +493,10 @@ function renderPlayerVote(state, player){
 
   area.querySelectorAll('[data-vote]').forEach(btn => {
     btn.onclick = () => {
-      const s = loadState();
-      const me = s.players.find(p=>p.name.toLowerCase()===player.name.toLowerCase());
-      if(!me || s.votes[me.name]) return;
-      s.votes[me.name] = btn.getAttribute('data-vote');
-      saveState(s);
-      render();
+      const s = getState();
+      const me = s && s.players.find(p=>p.name.toLowerCase()===player.name.toLowerCase());
+      if(!me || (s.votes && s.votes[me.name])) return;
+      playerSend({kind:'vote', name: me.name, cardId: btn.getAttribute('data-vote')});
     };
   });
 
@@ -398,15 +576,8 @@ function renderMaster(state){
     }).join('');
     list.querySelectorAll('[data-player]').forEach(row=>{
       row.addEventListener('click', ()=>{
-        const s = loadState();
-        s.selectedPlayerName = row.getAttribute('data-player');
-        // reset quartet draft when switching player (keep if same)
-        if(!s.quartet || s.quartet.playerName !== s.selectedPlayerName){
-          s.quartet = {playerName: s.selectedPlayerName, cardIds: [], revealed:false};
-          s.votes = {};
-        }
-        saveState(s);
-        render();
+        const name = row.getAttribute('data-player');
+        masterApply({kind:'selectPlayer', name});
       });
     });
   }
@@ -446,26 +617,10 @@ function renderMaster(state){
 }
 
 function toggleQuartetCard(cardId){
-  const state = loadState();
+  const state = getState();
+  if(!state) return;
   const sel = state.selectedPlayerName;
-  const player = state.players.find(p=>p.name.toLowerCase()===(sel||'').toLowerCase());
-  if(!player || !player.cardId) return;
-  if(!state.quartet || state.quartet.playerName !== sel) state.quartet = {playerName: sel, cardIds:[], revealed:false};
-  if(state.quartet.revealed) return;
-  const ids = state.quartet.cardIds || [];
-  const idx = ids.indexOf(cardId);
-  if(idx >= 0) ids.splice(idx,1);
-  else {
-    if(ids.length >= 3) return;
-    // cannot pick a card drawn by base users
-    const usedByPlayers = new Set((state.usedCardIds||[]));
-    state.players.forEach(p=>{ if(p.cardId) usedByPlayers.add(p.cardId); });
-    if(usedByPlayers.has(cardId)) return;
-    ids.push(cardId);
-  }
-  state.quartet.cardIds = ids;
-  saveState(state);
-  render();
+  masterApply({kind:'toggleQuartetCard', playerName: sel, cardId});
 }
 
 function renderQuartet(state){
@@ -602,105 +757,200 @@ function renderTableau(state, sess){
 function movePawn(step){
   const sess = getSession();
   if(!sess || sess.role !== 'master') return;
-  const state = loadState();
-  const pos = getTableauPos(state);
-  if(pos >= TOTAL_CELLS) return;
-  state.tableauPosition = Math.min(TOTAL_CELLS, pos + step);
-  saveState(state);
-  render();
+  masterApply({kind:'movePawn', step});
 }
 
 function resetTableau(){
   const sess = getSession();
   if(!sess || sess.role !== 'master') return;
-  const state = loadState();
-  state.tableauPosition = 1;
-  saveState(state);
-  render();
+  masterApply({kind:'tableauReset'});
 }
 
 /* ---------- Actions ---------- */
 function drawMyCard(){
   const sess = getSession();
   if(!sess || sess.role !== 'player') return;
-  const state = loadState();
+  const state = getState();
+  if(!state) return;
   const player = state.players.find(p=>p.name.toLowerCase()===sess.name.toLowerCase());
   if(!player || player.cardId) return;
-  const avail = availableForDraw(state);
-  if(avail.length === 0) { render(); return; }
-  const pick = avail[Math.floor(Math.random()*avail.length)];
-  player.cardId = pick;
-  // mark as used across rounds
-  if(!state.usedCardIds.includes(pick)) state.usedCardIds.push(pick);
-  saveState(state);
-  render();
+  playerSend({kind:'draw', name: sess.name});
 }
 
 function revealQuartet(){
-  const state = loadState();
-  const sel = state.selectedPlayerName;
-  const player = state.players.find(p=>p.name.toLowerCase()===(sel||'').toLowerCase());
-  if(!player || !player.cardId) return;
-  const q = state.quartet;
-  if(!q || q.playerName !== sel) return;
-  if(!q.cardIds || q.cardIds.length !== 3) return;
-  // compose full quartet: player card + 3 master picks, shuffle for display fairness
-  const full = shuffle([player.cardId, ...q.cardIds]);
-  q.cardIds = full;
-  q.revealed = true;
-  q.playerCardId = player.cardId; // keep truth for master
-  state.votes = {}; // reset votes for this revealed quartet
-  saveState(state);
-  render();
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  const state = getState();
+  if(!state) return;
+  masterApply({kind:'revealQuartet', playerName: state.selectedPlayerName});
 }
 
 function clearQuartetPicks(){
-  const state = loadState();
-  const sel = state.selectedPlayerName;
-  if(!sel) return;
-  state.quartet = {playerName: sel, cardIds: [], revealed:false};
-  state.votes = {};
-  saveState(state);
-  render();
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  const state = getState();
+  if(!state) return;
+  masterApply({kind:'clearQuartet', playerName: state.selectedPlayerName});
 }
 
 function newRoundExtraction(){
-  // "Terminati gli utenti base, il master resetta l'estrazione. Nella nuova estrazione non possono riuscire le carte già estratte dagli utenti base."
-  // So: clear players' current cardId (so they can draw again) BUT keep usedCardIds (cards already extracted by base users in previous rounds remain excluded).
-  // Also clear quartet/votes.
-  const state = loadState();
-  // Make sure current drawn cards are in usedCardIds (they should already be)
-  state.players.forEach(p=>{ if(p.cardId && !state.usedCardIds.includes(p.cardId)) state.usedCardIds.push(p.cardId); });
-  state.players.forEach(p=>{ p.cardId = null; });
-  state.quartet = {playerName: state.selectedPlayerName, cardIds: [], revealed:false};
-  state.votes = {};
-  state.currentRound = (state.currentRound || 1) + 1;
-  saveState(state);
-  render();
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  masterApply({kind:'newRound'});
 }
 
 function fullReset(){
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
   if(!confirm('Reset totale: verranno svuotati giocatori, estrazioni, voti e mazzo. Continuare?')) return;
-  resetState();
-  render();
+  masterApply({kind:'fullReset'});
 }
 
 /* ---------- Bindings ---------- */
+async function masterApply(action){
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  const state = getState() || defaultState(sess.roomCode);
+  const changed = applyAction(state, action);
+  if(changed){
+    setState(state);
+    render();
+    try{ await publishState(state); }catch(e){ console.warn('publish failed', e); }
+  }
+}
+
+async function playerSend(action){
+  try{ await sendAction(action); }catch(e){ console.warn('send failed', e); }
+}
+
+function applyAction(state, action){
+  if(!action || !action.kind) return false;
+  switch(action.kind){
+    case 'join': {
+      const name = String(action.name||'').trim();
+      if(!name || name.toLowerCase()==='claster') return false;
+      const existing = state.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
+      if(existing) return false;
+      if(state.players.length >= 6) return false;
+      state.players.push({name, cardId:null, joinedAt:Date.now()});
+      return true;
+    }
+    case 'start': {
+      if(state.phase === 'playing') return false;
+      if(state.players.length < 2 || state.players.length > 6) return false;
+      state.phase = 'playing';
+      return true;
+    }
+    case 'draw': {
+      const name = String(action.name||'').trim();
+      const p = state.players.find(x=>x.name.toLowerCase()===name.toLowerCase());
+      if(!p || p.cardId) return false;
+      const avail = availableForDraw(state);
+      if(avail.length === 0) return false;
+      const pick = avail[Math.floor(Math.random()*avail.length)];
+      p.cardId = pick;
+      if(!state.usedCardIds.includes(pick)) state.usedCardIds.push(pick);
+      return true;
+    }
+    case 'vote': {
+      const name = String(action.name||'').trim();
+      const cardId = String(action.cardId||'');
+      const p = state.players.find(x=>x.name.toLowerCase()===name.toLowerCase());
+      if(!p) return false;
+      const q = state.quartet;
+      if(!q || !q.revealed || !q.cardIds || !q.cardIds.includes(cardId)) return false;
+      if(state.votes[p.name]) return false;
+      state.votes[p.name] = cardId;
+      return true;
+    }
+    case 'selectPlayer': {
+      const name = String(action.name||'');
+      state.selectedPlayerName = name;
+      if(!state.quartet || state.quartet.playerName !== name){
+        state.quartet = {playerName: name, cardIds: [], revealed:false, playerCardId:null};
+        state.votes = {};
+      }
+      return true;
+    }
+    case 'toggleQuartetCard': {
+      const sel = String(action.playerName||'');
+      const cardId = String(action.cardId||'');
+      const player = state.players.find(p=>p.name.toLowerCase()===sel.toLowerCase());
+      if(!player || !player.cardId) return false;
+      if(!state.quartet || state.quartet.playerName !== sel) state.quartet = {playerName: sel, cardIds:[], revealed:false, playerCardId:null};
+      if(state.quartet.revealed) return false;
+      const ids = state.quartet.cardIds || [];
+      const idx = ids.indexOf(cardId);
+      if(idx >= 0) ids.splice(idx,1);
+      else {
+        if(ids.length >= 3) return false;
+        const usedByPlayers = new Set((state.usedCardIds||[]));
+        state.players.forEach(p=>{ if(p.cardId) usedByPlayers.add(p.cardId); });
+        if(usedByPlayers.has(cardId)) return false;
+        ids.push(cardId);
+      }
+      state.quartet.cardIds = ids;
+      return true;
+    }
+    case 'revealQuartet': {
+      const sel = String(action.playerName||'');
+      const player = state.players.find(p=>p.name.toLowerCase()===sel.toLowerCase());
+      if(!player || !player.cardId) return false;
+      const q = state.quartet;
+      if(!q || q.playerName !== sel) return false;
+      if(!q.cardIds || q.cardIds.length !== 3) return false;
+      const full = shuffle([player.cardId, ...q.cardIds]);
+      q.cardIds = full;
+      q.revealed = true;
+      q.playerCardId = player.cardId;
+      state.votes = {};
+      return true;
+    }
+    case 'clearQuartet': {
+      const sel = String(action.playerName||'');
+      state.quartet = {playerName: sel, cardIds: [], revealed:false, playerCardId:null};
+      state.votes = {};
+      return true;
+    }
+    case 'newRound': {
+      state.players.forEach(p=>{ if(p.cardId && !state.usedCardIds.includes(p.cardId)) state.usedCardIds.push(p.cardId); });
+      state.players.forEach(p=>{ p.cardId = null; });
+      state.quartet = {playerName: state.selectedPlayerName, cardIds: [], revealed:false, playerCardId:null};
+      state.votes = {};
+      state.currentRound = (state.currentRound || 1) + 1;
+      return true;
+    }
+    case 'fullReset': {
+      const code = state.roomCode;
+      const fresh = defaultState(code);
+      // keep players? no, full reset
+      Object.keys(state).forEach(k=>delete state[k]);
+      Object.assign(state, fresh);
+      return true;
+    }
+    case 'movePawn': {
+      const step = Number(action.step||0);
+      if(![1,2,3,4].includes(step)) return false;
+      const pos = getTableauPos(state);
+      if(pos >= TOTAL_CELLS) return false;
+      state.tableauPosition = Math.min(TOTAL_CELLS, pos + step);
+      return true;
+    }
+    case 'tableauReset': {
+      state.tableauPosition = 1;
+      return true;
+    }
+    default:
+      return false;
+  }
+}
+
 function startGame(){
-  const state = loadState();
   const err = document.getElementById('start-game-error');
   if(err) err.textContent = '';
-  if(state.players.length < 2){
-    if(err) err.textContent = 'Servono almeno 2 giocatori per avviare il gioco.';
-    return;
-  }
-  if(state.players.length > 6){
-    if(err) err.textContent = 'Massimo 6 giocatori.';
-    return;
-  }
-  state.phase = 'playing';
-  saveState(state);
-  render();
+  const state = getState();
+  if(!state || state.players.length < 2){ if(err) err.textContent='Servono almeno 2 giocatori per avviare il gioco.'; return; }
+  masterApply({kind:'start'});
 }
 
 function bindRoom(){
@@ -735,19 +985,20 @@ function bindRoom(){
   });
 }
 
-window.addEventListener('storage', (e) => {
-  if(e.key === STORE_KEY){
-    const sess = getSession();
-    if(sess) render();
-  }
-});
-
 document.addEventListener('DOMContentLoaded', () => {
   bindAuth();
   bindRoom();
   const sess = getSession();
-  if(sess){
-    // if player session but room was reset and player missing, re-add on login only; just show
+  if(sess && sess.roomCode){
+    _state = loadCachedState(sess.roomCode) || defaultState(sess.roomCode);
     showRoom();
+    startPolling();
+    if(sess.role === 'player'){
+      // ask master for current state / ensure joined
+      setTimeout(()=>{ playerSend({kind:'join', name: sess.name}); }, 400);
+    } else if(sess.role === 'master'){
+      // republish cached/current state so players can resync
+      setTimeout(()=>{ publishState(getState()).catch(()=>{}); }, 400);
+    }
   }
 });

@@ -29,7 +29,7 @@
       <div class="inner">
         <p class="eyebrow">La stanza di gioco</p>
         <h1>Estrai. Ascolta.<br><em>Riconosci.</em></h1>
-        <p class="lead">Accedi come master o come giocatore per entrare nella stanza di Sonuit. Il master avvia la partita quando i giocatori sono pronti.</p>
+        <p class="lead">Accedi come master o come giocatore per entrare nella stanza di Sonuit. Il master crea una partita e condivide il codice; i giocatori lo usano per entrare dalla propria postazione.</p>
       </div>
     </section>
 
@@ -37,12 +37,12 @@
       <div class="inner">
         <div class="section-label">Accesso</div>
         <h2>Entra nella stanza</h2>
-        <p>Accedi per giocare. Il master conduce la partita; i giocatori base entrano con il proprio nome e attendono in sala d'attesa.</p>
+        <p>Il master crea una partita e riceve un codice. I giocatori base inseriscono il proprio nome e il codice partita per entrare nella stessa stanza.</p>
         <div class="auth-layout">
           <div class="auth-card master">
             <p class="label">Conduttore</p>
             <h3>Master</h3>
-            <p>Accedi per vedere la sala d'attesa, avviare la partita e gestire il mazzo.</p>
+            <p>Crea una nuova partita. Ti verrà assegnato un codice da condividere con i giocatori.</p>
             <div class="field">
               <label for="master-user">Nome utente</label>
               <input id="master-user" type="text" autocomplete="username" placeholder="Nome utente">
@@ -51,20 +51,24 @@
               <label for="master-pass">Password</label>
               <input id="master-pass" type="password" autocomplete="current-password" placeholder="Password">
             </div>
-            <button class="btn btn-solid" id="master-login-btn" type="button">Entra come master</button>
+            <button class="btn btn-solid" id="master-login-btn" type="button">Crea partita</button>
             <div class="form-error" id="master-error" aria-live="polite"></div>
           </div>
           <div class="auth-card">
             <p class="label">Giocatore</p>
             <h3>Utente base</h3>
-            <p>Entra con il tuo nome. Resterai in sala d'attesa finché il master non avvia il gioco.</p>
+            <p>Inserisci il codice partita fornito dal master e il tuo nome per entrare in sala d'attesa.</p>
+            <div class="field">
+              <label for="player-code">Codice partita</label>
+              <input id="player-code" type="text" placeholder="Es. ABC123" maxlength="12" style="text-transform:uppercase;letter-spacing:.12em;">
+            </div>
             <div class="field">
               <label for="player-name">Nome utente</label>
               <input id="player-name" type="text" autocomplete="nickname" placeholder="Il tuo nome" maxlength="24">
             </div>
-            <button class="btn btn-gold" id="player-login-btn" type="button">Entra come giocatore</button>
+            <button class="btn btn-gold" id="player-login-btn" type="button">Entra nella partita</button>
             <div class="form-error" id="player-error" aria-live="polite"></div>
-            <p class="form-note">Nessuna password richiesta. Il nome deve essere unico nella stanza (minimo 2, massimo 6 giocatori).</p>
+            <p class="form-note">Nessuna password richiesta. Il nome deve essere unico nella partita (minimo 2, massimo 6 giocatori).</p>
           </div>
         </div>
       </div>
@@ -76,6 +80,7 @@
           <div class="room-user">
             <span class="who">Connesso come</span>
             <div class="name"><span id="room-name"></span><span class="role-badge" id="room-role"></span></div>
+            <div style="margin-top:8px;font-size:13px;color:var(--muted);">Codice partita: <strong id="room-code-display" style="letter-spacing:.14em;color:var(--ink);"></strong></div>
           </div>
           <div class="btn-row" style="margin-top:0;">
             <button class="btn" id="logout-btn" type="button">Esci</button>
@@ -93,8 +98,13 @@
                 </div>
                 <span class="pill" id="waiting-count-pill">0 / 6</span>
               </div>
+              <div id="master-code-box" class="hidden" style="margin:0 0 20px;padding:18px;background:#f6f1e6;border:1px solid var(--line-gold);">
+                <p style="margin:0 0 6px;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:600;">Codice partita</p>
+                <p style="margin:0;font-family:'Cinzel',serif;font-size:32px;letter-spacing:.18em;color:var(--ink);" id="waiting-room-code"></p>
+                <p style="margin:10px 0 0;font-size:13px;color:var(--muted);">Condividi questo codice con i giocatori (PC diversi) per farli entrare nella stessa partita.</p>
+              </div>
               <ul class="players-list" id="waiting-players-list"></ul>
-              <p class="form-note" id="waiting-note">Servono almeno 2 giocatori per iniziare (massimo 6).</p>
+              <p class="form-note" id="waiting-note">Servono almeno 2 giocatori per iniziare (massimo 6). La stanza si sincronizza automaticamente tra dispositivi diversi tramite codice partita.</p>
               <div class="play-actions" id="master-start-actions" style="display:none;">
                 <button class="btn btn-solid" id="start-game-btn" type="button">Avvia il gioco</button>
               </div>
@@ -163,7 +173,7 @@
               <div class="panel-header">
                 <div>
                   <h3>Giocatori</h3>
-                  <p>Giocatori connessi alla stanza. Clicca un nome per gestire la sua quaterna.</p>
+                  <p>Giocatori connessi alla stanza. Clicca un nome per gestire la sua quaterna. Codice partita: <strong id="master-room-code-inline" style="letter-spacing:.1em;"></strong></p>
                 </div>
                 <span class="pill" id="players-count-pill">0 / 6</span>
               </div>
