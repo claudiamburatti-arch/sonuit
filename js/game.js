@@ -81,6 +81,10 @@ function makeRoomCode(){
   return out;
 }
 
+function actionId(){
+  return 'a_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+}
+
 async function tdbGet(key){
   const res = await fetch(`${TDB}/${encodeURIComponent(key)}?t=${Date.now()}`, {cache:'no-store'});
   if(!res.ok) throw new Error('GET ' + res.status);
