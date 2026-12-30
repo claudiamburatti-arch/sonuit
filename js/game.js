@@ -75,9 +75,9 @@ function saveSession(sess){ localStorage.setItem(SESSION_KEY, JSON.stringify(ses
 function clearSession(){ localStorage.removeItem(SESSION_KEY); }
 
 function makeRoomCode(){
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  // Numeric-only code: easy to type by hand on phones, no O/0 or I/1 ambiguity.
   let out = '';
-  for(let i=0;i<6;i++) out += chars[Math.floor(Math.random()*chars.length)];
+  for(let i=0;i<6;i++) out += Math.floor(Math.random()*10);
   return out;
 }
 
