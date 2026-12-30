@@ -83,9 +83,13 @@ async function ntfyPublish(code, payload){
   const res = await fetch(`${NTFY_BASE}/${encodeURIComponent(topic)}`, {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
-    body
+    body,
+    cache: 'no-store'
   });
-  if(!res.ok) throw new Error('Publish failed: ' + res.status);
+  if(!res.ok) {
+    const txt = await res.text().catch(()=>'');
+    throw new Error('Publish failed: ' + res.status + ' ' + txt.slice(0,120));
+  }
   const data = await res.json().catch(()=>null);
   return data;
 }
@@ -249,15 +253,15 @@ async function masterLogin(){
   setState(state);
   _seenActionIds = new Set();
   saveSession({role:'master', name:'Claster', roomCode});
+  showRoom();
+  startPolling();
   try{
     await publishState(state);
   }catch(e){
-    err.textContent = 'Impossibile creare la partita online. Controlla la connessione e riprova.';
-    clearSession();
-    return;
+    console.warn('Initial publish failed', e);
+    const box = document.getElementById('start-game-error');
+    if(box) box.textContent = 'Connessione alla stanza in corso... (se il problema persiste, controlla la rete/firewall).';
   }
-  showRoom();
-  startPolling();
 }
 
 async function playerLogin(){
@@ -276,12 +280,9 @@ async function playerLogin(){
   try{
     await sendAction({kind:'join', name});
   }catch(e){
-    err.textContent = 'Impossibile contattare la partita. Verifica il codice e la connessione.';
-    stopPolling();
-    clearSession();
-    document.getElementById('room-section').classList.add('hidden');
-    document.getElementById('auth-section').classList.remove('hidden');
-    return;
+    console.warn('Join send failed, will retry', e);
+    const statusText = document.getElementById('waiting-status-text');
+    if(statusText) statusText.textContent = 'Connessione alla partita in corso... se il codice è corretto verrai aggiunto alla sala (richiede che la pagina del master sia aperta).';
   }
 }
 
