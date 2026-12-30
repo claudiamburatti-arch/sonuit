@@ -1,11 +1,11 @@
 /**
- * Sonuit deck - 34 pictorial cards.
+ * Sonuit deck - 39 pictorial cards.
  * Cards carry only author and (when known) year; no titles or descriptions
  * that could influence players. Cards are horizontal: the deck browser
  * (browseSvg) shows only the artwork, while in-game cards (svg) show the
  * artwork alongside the Sonuit back (assets/img/dorso.jpg).
  *
- * Cards c01-c26 use images provided for the educational project.
+ * Cards c01-c26 and c35-c39 use images provided for the educational project.
  * Cards c27-c34 are verified public domain / CC0 works; full credits
  * (with artwork titles and sources) are in SONUIT_CREDITS and shown
  * only in the credits section of mazzo.html.
@@ -132,12 +132,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c14",
-    author: "J. W. Beatty",
+    author: "John William Beatty",
     year: "",
-    title: "J. W. Beatty",
+    title: "John William Beatty",
     image: "assets/cards/c14.jpg",
-    svg: photoCard("c14", "J. W. Beatty", "", "assets/cards/c14.jpg"),
-    browseSvg: photoCardBrowse("c14", "J. W. Beatty", "", "assets/cards/c14.jpg")
+    svg: photoCard("c14", "John William Beatty", "", "assets/cards/c14.jpg"),
+    browseSvg: photoCardBrowse("c14", "John William Beatty", "", "assets/cards/c14.jpg")
   },
   {
     id: "c15",
@@ -318,6 +318,51 @@ const SONUIT_CARDS = [
     image: "assets/cards/c34.jpg",
     svg: photoCard("c34", "Jean-Baptiste Camille Corot", "c. 1866", "assets/cards/c34.jpg"),
     browseSvg: photoCardBrowse("c34", "Jean-Baptiste Camille Corot", "c. 1866", "assets/cards/c34.jpg")
+  },
+  {
+    id: "c35",
+    author: "Hermann Hendrich",
+    year: "",
+    title: "Hermann Hendrich",
+    image: "assets/cards/c35.jpg",
+    svg: photoCard("c35", "Hermann Hendrich", "", "assets/cards/c35.jpg"),
+    browseSvg: photoCardBrowse("c35", "Hermann Hendrich", "", "assets/cards/c35.jpg")
+  },
+  {
+    id: "c36",
+    author: "Harald Sohlberg",
+    year: "1914",
+    title: "Harald Sohlberg, 1914",
+    image: "assets/cards/c36.jpg",
+    svg: photoCard("c36", "Harald Sohlberg", "1914", "assets/cards/c36.jpg"),
+    browseSvg: photoCardBrowse("c36", "Harald Sohlberg", "1914", "assets/cards/c36.jpg")
+  },
+  {
+    id: "c37",
+    author: "Wassily Kandinsky",
+    year: "",
+    title: "Wassily Kandinsky",
+    image: "assets/cards/c37.jpg",
+    svg: photoCard("c37", "Wassily Kandinsky", "", "assets/cards/c37.jpg"),
+    browseSvg: photoCardBrowse("c37", "Wassily Kandinsky", "", "assets/cards/c37.jpg")
+  },
+  {
+    id: "c38",
+    author: "John William Beatty",
+    year: "1928",
+    title: "John William Beatty, 1928",
+    image: "assets/cards/c38.jpg",
+    svg: photoCard("c38", "John William Beatty", "1928", "assets/cards/c38.jpg"),
+    browseSvg: photoCardBrowse("c38", "John William Beatty", "1928", "assets/cards/c38.jpg")
+  },
+  {
+    id: "c39",
+    author: "Karl Nordström",
+    year: "",
+    title: "Karl Nordström",
+    image: "assets/cards/c39.jpg",
+    svg: photoCard("c39", "Karl Nordström", "", "assets/cards/c39.jpg"),
+    browseSvg: photoCardBrowse("c39", "Karl Nordström", "", "assets/cards/c39.jpg")
   }
 ];
 
