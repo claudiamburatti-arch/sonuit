@@ -6,7 +6,7 @@ Sito statico del progetto **Sonuit** — gioco cooperativo di improvvisazione mu
 
 - `index.html` — storia e introduzione al gioco
 - `regole.html` — regole, turni, punteggio
-- `mazzo.html` — sfoglia l'intero mazzo (40 carte pittoriche in formato orizzontale, solo fronte) e i crediti immagini
+- `mazzo.html` — sfoglia l'intero mazzo (34 carte pittoriche in formato orizzontale, solo fronte) e i crediti immagini
 - `gioca.html` — stanza multiutente (master/giocatori), estrazione, quaterna, voto e tableau integrato
 
 ## Stanza di gioco (pagina Gioca)
@@ -31,9 +31,9 @@ Sincronizzazione multi-dispositivo tramite codice partita numerico a 6 cifre (st
 
 - Dorso: `assets/img/dorso.jpg`
 - Tableau: `assets/img/tableau.jpg`
-- Fronte delle 40 carte: `assets/cards/c01.jpg` … `c40.jpg`. Ogni carta riporta solo autore e anno (quando noti): nessun titolo o descrizione che possa influenzare i giocatori. I titoli delle opere e le fonti compaiono solo nella sezione **Crediti immagini** di `mazzo.html`.
+- Fronte delle 34 carte: `assets/cards/c01.jpg` … `c34.jpg`. Ogni carta riporta solo autore e anno (quando noti): nessun titolo o descrizione che possa influenzare i giocatori. I titoli delle opere e le fonti compaiono solo nella sezione **Crediti immagini** di `mazzo.html`.
 - Carte `c01`–`c26`: immagini fornite per l'uso didattico del progetto, ridimensionate e convertite in JPEG. Per 3 immagini (c12, c22, c26) l'attribuzione non è ancora confermata.
-- Carte `c27`–`c40`: 14 opere verificate di pubblico dominio / CC0 (Monet, Whistler, Hokusai, Redon, Inness, Homer, Signac, Corot, Cézanne, Friedrich, Palmer, Ruisdael, Constable, Van Gogh), scaricate da Wikimedia Commons e creditate con fonte e licenza in `mazzo.html`.
+- Carte `c27`–`c34`: 8 opere verificate di pubblico dominio / CC0 (Monet, Whistler, Hokusai, Redon, Inness, Homer, Signac, Corot), scaricate da Wikimedia Commons e creditate con fonte e licenza in `mazzo.html`. Le posizioni `c35`–`c40` sono libere per le prossime immagini che fornirai.
 - **Nota:** l'uso didattico non equivale automaticamente a licenza d'uso. Prima della diffusione pubblica, verificare la licenza delle opere delle carte `c01`–`c26` (molte sono di pubblico dominio, come Turner, Church, Bierstadt, Sohlberg, Kuindzhi, Innes, Knight, Stokes; per opere moderne controllare autore/diritti o sostituirle con immagini CC0/pubblico dominio).
 
 ## Pubblicazione

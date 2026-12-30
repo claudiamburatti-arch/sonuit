@@ -1,12 +1,12 @@
 /**
- * Sonuit deck - 40 pictorial cards.
+ * Sonuit deck - 34 pictorial cards.
  * Cards carry only author and (when known) year; no titles or descriptions
  * that could influence players. Cards are horizontal: the deck browser
  * (browseSvg) shows only the artwork, while in-game cards (svg) show the
  * artwork alongside the Sonuit back (assets/img/dorso.jpg).
  *
  * Cards c01-c26 use images provided for the educational project.
- * Cards c27-c40 are verified public domain / CC0 works; full credits
+ * Cards c27-c34 are verified public domain / CC0 works; full credits
  * (with artwork titles and sources) are in SONUIT_CREDITS and shown
  * only in the credits section of mazzo.html.
  */
@@ -318,60 +318,6 @@ const SONUIT_CARDS = [
     image: "assets/cards/c34.jpg",
     svg: photoCard("c34", "Jean-Baptiste Camille Corot", "c. 1866", "assets/cards/c34.jpg"),
     browseSvg: photoCardBrowse("c34", "Jean-Baptiste Camille Corot", "c. 1866", "assets/cards/c34.jpg")
-  },
-  {
-    id: "c35",
-    author: "Paul Cézanne",
-    year: "c. 1885",
-    title: "Paul Cézanne, c. 1885",
-    image: "assets/cards/c35.jpg",
-    svg: photoCard("c35", "Paul Cézanne", "c. 1885", "assets/cards/c35.jpg"),
-    browseSvg: photoCardBrowse("c35", "Paul Cézanne", "c. 1885", "assets/cards/c35.jpg")
-  },
-  {
-    id: "c36",
-    author: "Caspar David Friedrich",
-    year: "1818",
-    title: "Caspar David Friedrich, 1818",
-    image: "assets/cards/c36.jpg",
-    svg: photoCard("c36", "Caspar David Friedrich", "1818", "assets/cards/c36.jpg"),
-    browseSvg: photoCardBrowse("c36", "Caspar David Friedrich", "1818", "assets/cards/c36.jpg")
-  },
-  {
-    id: "c37",
-    author: "Samuel Palmer",
-    year: "c. 1861",
-    title: "Samuel Palmer, c. 1861",
-    image: "assets/cards/c37.jpg",
-    svg: photoCard("c37", "Samuel Palmer", "c. 1861", "assets/cards/c37.jpg"),
-    browseSvg: photoCardBrowse("c37", "Samuel Palmer", "c. 1861", "assets/cards/c37.jpg")
-  },
-  {
-    id: "c38",
-    author: "Jacob van Ruisdael",
-    year: "1650–55",
-    title: "Jacob van Ruisdael, 1650–55",
-    image: "assets/cards/c38.jpg",
-    svg: photoCard("c38", "Jacob van Ruisdael", "1650–55", "assets/cards/c38.jpg"),
-    browseSvg: photoCardBrowse("c38", "Jacob van Ruisdael", "1650–55", "assets/cards/c38.jpg")
-  },
-  {
-    id: "c39",
-    author: "John Constable",
-    year: "1836",
-    title: "John Constable, 1836",
-    image: "assets/cards/c39.jpg",
-    svg: photoCard("c39", "John Constable", "1836", "assets/cards/c39.jpg"),
-    browseSvg: photoCardBrowse("c39", "John Constable", "1836", "assets/cards/c39.jpg")
-  },
-  {
-    id: "c40",
-    author: "Vincent van Gogh",
-    year: "1889",
-    title: "Vincent van Gogh, 1889",
-    image: "assets/cards/c40.jpg",
-    svg: photoCard("c40", "Vincent van Gogh", "1889", "assets/cards/c40.jpg"),
-    browseSvg: photoCardBrowse("c40", "Vincent van Gogh", "1889", "assets/cards/c40.jpg")
   }
 ];
 
@@ -383,13 +329,7 @@ const SONUIT_CREDITS = {
   "c31": { work: "The Home of the Heron", source: "Art Institute of Chicago · Pubblico dominio", file: "File:George_Inness_-_The_Home_of_the_Heron_-_Google_Art_Project.jpg" },
   "c32": { work: "After the Hurricane, Bahamas", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Winslow_Homer_-_After_the_Hurricane,_Bahamas_-_Google_Art_Project.jpg" },
   "c33": { work: "Evening", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Signac_-_1960.850_-_Evening.jpg" },
-  "c34": { work: "Remembrance of Italy", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Corot_-_Remembrance_of_Italy,_c._1866,_1887.272.jpg" },
-  "c35": { work: "The Bay of Marseille, Seen from L'Estaque", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Paul_Cézanne_-_The_Bay_of_Marseille,_Seen_from_L'Estaque_-_1933.1116_-_Art_Institute_of_Chicago.jpg" },
-  "c36": { work: "Wanderer above the Sea of Fog", source: "Kunsthalle Hamburg · Pubblico dominio", file: "File:Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg" },
-  "c37": { work: "The Early Ploughman", source: "National Gallery of Art · CC0", file: "File:Samuel_Palmer,_The_Early_Ploughman,_in_or_before_1861,_NGA_58859.jpg" },
-  "c38": { work: "Landscape with the Ruins of the Castle of Egmond", source: "Pubblico dominio · Wikimedia Commons", file: "File:Jacob_van_Ruisdael_-_Landscape_with_the_Ruins_of_the_Castle_of_Egmond.jpg" },
-  "c39": { work: "Stoke-by-Nayland", source: "Art Institute of Chicago · Pubblico dominio", file: "File:John_Constable_-_Stoke-by-Nayland_-_1922.4453_-_Art_Institute_of_Chicago.jpg" },
-  "c40": { work: "The Starry Night", source: "Museum of Modern Art · Pubblico dominio", file: "File:VanGogh-starry_night_ballance1.jpg" },
+  "c34": { work: "Remembrance of Italy", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Corot_-_Remembrance_of_Italy,_c._1866,_1887.272.jpg" }
 };
 
 function photoCard(id, author, year, img){

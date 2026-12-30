@@ -236,6 +236,7 @@ function isMaster(){ const s=getSession(); return s && s.role==='master'; }
 function currentPlayerName(){ const s=getSession(); return s && s.role==='player' ? s.name : null; }
 
 function cardById(id){ return SONUIT_CARDS.find(c=>c.id===id); }
+function cardLabel(c){ return c ? ((c.title || 'Sonuit') + ' · #' + c.id.slice(1)) : ''; }
 function deckIds(){ return SONUIT_CARDS.map(c=>c.id); }
 
 function availableForDraw(state){
@@ -532,7 +533,7 @@ function renderPlayerVote(state, player){
       ${cards.map(c => `
         <button class="vote-card ${votedFor===c.id?'selected':''}" data-vote="${c.id}" ${hasVoted?'disabled':''}>
           <div class="vote-inner">${c.svg}</div>
-          <span class="vote-label">${escapeHtml(c.title)}</span>
+          <span class="vote-label">${escapeHtml(cardLabel(c))}</span>
         </button>
       `).join('')}
     </div>
@@ -580,7 +581,7 @@ function renderVoteResults(state, container, isMaster){
     const isWinner = allVoted && winners.includes(id);
     html += `<div>
       <div style="display:flex;justify-content:space-between;gap:12px;font-size:14px;margin-bottom:4px;">
-        <span style="${isWinner?'font-weight:600;color:var(--ink);':''}">${escapeHtml(c?c.title:id)} ${isWinner?'✦':''}</span>
+        <span style="${isWinner?'font-weight:600;color:var(--ink);':''}">${escapeHtml(c?cardLabel(c):id)} ${isWinner?'✦':''}</span>
         <span style="color:var(--muted);">${n} ${n===1?'voto':'voti'}</span>
       </div>
       <div style="height:8px;background:#e6dcc8;border-radius:99px;overflow:hidden;">
@@ -590,11 +591,11 @@ function renderVoteResults(state, container, isMaster){
   });
   html += '</div>';
   if(allVoted){
-    const winnerNames = winners.map(id=>cardById(id)?.title || id).join(', ');
+    const winnerNames = winners.map(id=>cardLabel(cardById(id)) || id).join(', ');
     html += `<p style="margin:16px 0 0;font-size:15px;color:#3f5f52;"><strong>Carta più votata:</strong> ${escapeHtml(winnerNames)}.</p>`;
   }
   if(isMaster){
-    const detail = voteEntries.map(([name, cid]) => `<li><strong>${escapeHtml(name)}</strong>: ${escapeHtml(cardById(cid)?.title || cid)}</li>`).join('');
+    const detail = voteEntries.map(([name, cid]) => `<li><strong>${escapeHtml(name)}</strong>: ${escapeHtml(cardLabel(cardById(cid)) || cid)}</li>`).join('');
     html += `<details style="margin-top:14px;"><summary style="cursor:pointer;font-size:13px;color:var(--muted);">Dettaglio voti</summary><ul style="margin:10px 0 0;padding-left:18px;font-size:14px;color:#4a453f;">${detail}</ul></details>`;
   }
   html += '</div>';
@@ -613,7 +614,7 @@ function renderMaster(state){
   } else {
     list.innerHTML = state.players.map(p => {
       const active = state.selectedPlayerName && p.name.toLowerCase() === state.selectedPlayerName.toLowerCase();
-      const status = p.cardId ? `Carta estratta: ${escapeHtml(cardById(p.cardId)?.title || p.cardId)}` : 'Non ha ancora estratto';
+      const status = p.cardId ? `Carta estratta: ${escapeHtml(cardLabel(cardById(p.cardId)) || p.cardId)}` : 'Non ha ancora estratto';
       return `<li class="player-row ${active?'active':''}" data-player="${escapeHtml(p.name)}" style="cursor:pointer;">
         <div>
           <div class="pname">${escapeHtml(p.name)}</div>
@@ -645,9 +646,9 @@ function renderMaster(state){
       const c = cardById(id);
       const inQuartet = quartetIds.has(id);
       const disabled = !selectedPlayer || !selectedPlayer.cardId || quartet.revealed || (quartetIds.size >= 3 && !inQuartet);
-      return `<button class="mini-card ${inQuartet?'selected':''} ${disabled && !inQuartet ?'disabled':''}" data-pick="${id}" ${disabled && !inQuartet ? 'disabled':''} title="${escapeHtml(c.title)}">
+      return `<button class="mini-card ${inQuartet?'selected':''} ${disabled && !inQuartet ?'disabled':''}" data-pick="${id}" ${disabled && !inQuartet ? 'disabled':''} title="${escapeHtml(cardLabel(c))}">
         <div class="mini-inner">${c.svg}</div>
-        <span class="mini-name">${escapeHtml(c.title)}</span>
+        <span class="mini-name">${escapeHtml(cardLabel(c))}</span>
         ${inQuartet?'<span class="mini-tag">Nella quaterna</span>':''}
       </button>`;
     }).join('');
@@ -726,7 +727,7 @@ function renderQuartet(state){
           ${isPlayerCard ? '<span class="slot-tag" style="position:absolute;top:8px;left:8px;z-index:2;">Carta giocatore</span>' : ''}
           ${c?c.svg:''}
         </div>
-        <span class="vote-label">${escapeHtml(c?c.title:id)}</span>
+        <span class="vote-label">${escapeHtml(c?cardLabel(c):id)}</span>
         <span class="vote-count" id="mcount-${id}"></span>
       </div>`;
     }).join('');
