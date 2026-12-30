@@ -1,12 +1,12 @@
 /**
- * Sonuit deck - 39 pictorial cards.
+ * Sonuit deck - 52 pictorial cards.
  * Cards carry only author and (when known) year; no titles or descriptions
  * that could influence players. Cards are horizontal: the deck browser
  * (browseSvg) shows only the artwork, while in-game cards (svg) show the
  * artwork alongside the Sonuit back (assets/img/dorso.jpg).
  *
  * Cards c01-c26 and c35-c39 use images provided for the educational project.
- * Cards c27-c34 are verified public domain / CC0 works; full credits
+ * Cards c27-c34 and c40-c52 are verified public domain / CC0 works; full credits
  * (with artwork titles and sources) are in SONUIT_CREDITS and shown
  * only in the credits section of mazzo.html.
  */
@@ -363,6 +363,123 @@ const SONUIT_CARDS = [
     image: "assets/cards/c39.jpg",
     svg: photoCard("c39", "Karl Nordström", "", "assets/cards/c39.jpg"),
     browseSvg: photoCardBrowse("c39", "Karl Nordström", "", "assets/cards/c39.jpg")
+  },
+  {
+    id: "c40",
+    author: "Caspar David Friedrich",
+    year: "1808–10",
+    title: "Caspar David Friedrich, 1808–10",
+    image: "assets/cards/c40.jpg",
+    svg: photoCard("c40", "Caspar David Friedrich", "1808–10", "assets/cards/c40.jpg"),
+    browseSvg: photoCardBrowse("c40", "Caspar David Friedrich", "1808–10", "assets/cards/c40.jpg")
+  },
+  {
+    id: "c41",
+    author: "Odilon Redon",
+    year: "1890",
+    title: "Odilon Redon, 1890",
+    image: "assets/cards/c41.jpg",
+    svg: photoCard("c41", "Odilon Redon", "1890", "assets/cards/c41.jpg"),
+    browseSvg: photoCardBrowse("c41", "Odilon Redon", "1890", "assets/cards/c41.jpg")
+  },
+  {
+    id: "c42",
+    author: "J. M. W. Turner",
+    year: "1842",
+    title: "J. M. W. Turner, 1842",
+    image: "assets/cards/c42.jpg",
+    svg: photoCard("c42", "J. M. W. Turner", "1842", "assets/cards/c42.jpg"),
+    browseSvg: photoCardBrowse("c42", "J. M. W. Turner", "1842", "assets/cards/c42.jpg")
+  },
+  {
+    id: "c43",
+    author: "Henri Matisse",
+    year: "1910",
+    title: "Henri Matisse, 1910",
+    image: "assets/cards/c43.jpg",
+    svg: photoCard("c43", "Henri Matisse", "1910", "assets/cards/c43.jpg"),
+    browseSvg: photoCardBrowse("c43", "Henri Matisse", "1910", "assets/cards/c43.jpg")
+  },
+  {
+    id: "c44",
+    author: "Wassily Kandinsky",
+    year: "1913",
+    title: "Wassily Kandinsky, 1913",
+    image: "assets/cards/c44.jpg",
+    svg: photoCard("c44", "Wassily Kandinsky", "1913", "assets/cards/c44.jpg"),
+    browseSvg: photoCardBrowse("c44", "Wassily Kandinsky", "1913", "assets/cards/c44.jpg")
+  },
+  {
+    id: "c45",
+    author: "Paul Klee",
+    year: "1932",
+    title: "Paul Klee, 1932",
+    image: "assets/cards/c45.jpg",
+    svg: photoCard("c45", "Paul Klee", "1932", "assets/cards/c45.jpg"),
+    browseSvg: photoCardBrowse("c45", "Paul Klee", "1932", "assets/cards/c45.jpg")
+  },
+  {
+    id: "c46",
+    author: "Piet Mondrian",
+    year: "1930",
+    title: "Piet Mondrian, 1930",
+    image: "assets/cards/c46.jpg",
+    svg: photoCard("c46", "Piet Mondrian", "1930", "assets/cards/c46.jpg"),
+    browseSvg: photoCardBrowse("c46", "Piet Mondrian", "1930", "assets/cards/c46.jpg")
+  },
+  {
+    id: "c47",
+    author: "Claude Monet",
+    year: "1868–69",
+    title: "Claude Monet, 1868–69",
+    image: "assets/cards/c47.jpg",
+    svg: photoCard("c47", "Claude Monet", "1868–69", "assets/cards/c47.jpg"),
+    browseSvg: photoCardBrowse("c47", "Claude Monet", "1868–69", "assets/cards/c47.jpg")
+  },
+  {
+    id: "c48",
+    author: "Kazimir Malevich",
+    year: "1915",
+    title: "Kazimir Malevich, 1915",
+    image: "assets/cards/c48.jpg",
+    svg: photoCard("c48", "Kazimir Malevich", "1915", "assets/cards/c48.jpg"),
+    browseSvg: photoCardBrowse("c48", "Kazimir Malevich", "1915", "assets/cards/c48.jpg")
+  },
+  {
+    id: "c49",
+    author: "James McNeill Whistler",
+    year: "1871",
+    title: "James McNeill Whistler, 1871",
+    image: "assets/cards/c49.jpg",
+    svg: photoCard("c49", "James McNeill Whistler", "1871", "assets/cards/c49.jpg"),
+    browseSvg: photoCardBrowse("c49", "James McNeill Whistler", "1871", "assets/cards/c49.jpg")
+  },
+  {
+    id: "c50",
+    author: "Odilon Redon",
+    year: "1914",
+    title: "Odilon Redon, 1914",
+    image: "assets/cards/c50.jpg",
+    svg: photoCard("c50", "Odilon Redon", "1914", "assets/cards/c50.jpg"),
+    browseSvg: photoCardBrowse("c50", "Odilon Redon", "1914", "assets/cards/c50.jpg")
+  },
+  {
+    id: "c51",
+    author: "Paul Klee",
+    year: "1922",
+    title: "Paul Klee, 1922",
+    image: "assets/cards/c51.jpg",
+    svg: photoCard("c51", "Paul Klee", "1922", "assets/cards/c51.jpg"),
+    browseSvg: photoCardBrowse("c51", "Paul Klee", "1922", "assets/cards/c51.jpg")
+  },
+  {
+    id: "c52",
+    author: "Hilma af Klint",
+    year: "1907",
+    title: "Hilma af Klint, 1907",
+    image: "assets/cards/c52.jpg",
+    svg: photoCard("c52", "Hilma af Klint", "1907", "assets/cards/c52.jpg"),
+    browseSvg: photoCardBrowse("c52", "Hilma af Klint", "1907", "assets/cards/c52.jpg")
   }
 ];
 
@@ -374,7 +491,20 @@ const SONUIT_CREDITS = {
   "c31": { work: "The Home of the Heron", source: "Art Institute of Chicago · Pubblico dominio", file: "File:George_Inness_-_The_Home_of_the_Heron_-_Google_Art_Project.jpg" },
   "c32": { work: "After the Hurricane, Bahamas", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Winslow_Homer_-_After_the_Hurricane,_Bahamas_-_Google_Art_Project.jpg" },
   "c33": { work: "Evening", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Signac_-_1960.850_-_Evening.jpg" },
-  "c34": { work: "Remembrance of Italy", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Corot_-_Remembrance_of_Italy,_c._1866,_1887.272.jpg" }
+  "c34": { work: "Remembrance of Italy", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Corot_-_Remembrance_of_Italy,_c._1866,_1887.272.jpg" },
+  "c40": { work: "Il monaco sul mare (Der Mönch am Meer)", source: "Alte Nationalgalerie, Berlino · Pubblico dominio", file: "File:Caspar_David_Friedrich_-_Der_Mönch_am_Meer_-_Google_Art_Project.jpg" },
+  "c41": { work: "Occhi chiusi (Closed Eyes)", source: "Musée d'Orsay, Parigi · Pubblico dominio", file: "File:Odilon_Redon_-_Closed_Eyes_-_Google_Art_Project.jpg" },
+  "c42": { work: "Tempesta di neve: vapore presso l'imbocco di un porto", source: "Tate, Londra · Pubblico dominio", file: "File:Joseph_Mallord_William_Turner_-_Snow_Storm_-_Steam-Boat_off_a_Harbour's_Mouth_-_WGA23178.jpg" },
+  "c43": { work: "La danza (II)", source: "Hermitage, San Pietroburgo · Pubblico dominio", file: "File:Henri_Matisse_-_Dance_II_(Hermitage_Museum).jpg" },
+  "c44": { work: "Improvisation No. 30 (Cannons)", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Vasily_Kandinsky_-_Improvisation_No._30_(Cannons)_-_1931.511_-_Art_Institute_of_Chicago.jpg" },
+  "c45": { work: "Ad Parnassum", source: "Kunstmuseum Bern · Pubblico dominio", file: "File:Ad_Parnassum,_Paul_Klee_(1932,_274).jpg" },
+  "c46": { work: "Composizione con rosso, blu e giallo", source: "Pubblico dominio · Wikimedia Commons", file: "File:Piet_Mondriaan,_1930_-_Mondrian_Composition_II_in_Red,_Blue,_and_Yellow.jpg" },
+  "c47": { work: "La gazza (La Pie)", source: "Musée d'Orsay, Parigi · Pubblico dominio", file: "File:Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg" },
+  "c48": { work: "Quadrato nero", source: "Galleria Tret'jakov, Mosca · Opera 1915 di pubblico dominio (foto: Wikimedia Commons, CC BY-SA 4.0)", file: "File:Black_Square_(Malevich,_1915,_GTG)_by_shakko_01.jpg" },
+  "c49": { work: "Composizione in grigio e nero n. 1", source: "Musée d'Orsay, Parigi · Pubblico dominio", file: "File:Whistlers_Mother_high_res.jpg" },
+  "c50": { work: "Il ciclope", source: "Kröller-Müller Museum · Pubblico dominio", file: "File:1914_Redon_Zyklop_anagoria.JPG" },
+  "c51": { work: "La macchina che cinguetta (Die Zwitscher-Maschine)", source: "MoMA, New York · Pubblico dominio", file: "File:Die_Zwitscher-Maschine_(Twittering_Machine),_1922_-_Paul_Klee.jpg" },
+  "c52": { work: "The Ten Largest, n. 3 (Giovinezza)", source: "Stiftelsen Hilma af Klints Verk · Pubblico dominio", file: "File:Hilma_af_Klint_—_The_Ten_Largest_—_Number_3_Youth.jpg" },
 };
 
 function photoCard(id, author, year, img){
