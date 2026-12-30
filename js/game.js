@@ -34,6 +34,7 @@ let _pollTimer = null;
 let _lastPublishedAt = 0;
 let _pollInFlight = false;
 let _lastRemoteSig = '';
+let _lastSendError = '';
 const STATE_CACHE_PREFIX = 'sonuit_state_';
 const SEEN_ACTIONS_PREFIX = 'sonuit_seen_actions_';
 let _seenActionIds = new Set();
@@ -89,18 +90,28 @@ async function tdbGet(key){
 }
 
 async function tdbSet(key, value){
-  const body = 'value=' + encodeURIComponent(JSON.stringify(value));
-  const res = await fetch(`${TDB}/update/?key=${encodeURIComponent(key)}`, {
-    method:'POST',
-    headers:{'Content-Type':'application/x-www-form-urlencoded'},
-    body,
-    cache:'no-store'
-  });
-  if(!res.ok){
-    const txt = await res.text().catch(()=>'');
-    throw new Error('SET ' + res.status + ' ' + txt.slice(0,80));
+  const encoded = encodeURIComponent(JSON.stringify(value));
+  const url = `${TDB}/update/?key=${encodeURIComponent(key)}`;
+  let lastErr = null;
+  // Try POST first, then GET (some networks block cross-origin POST).
+  for(const useGet of [false, true]){
+    try{
+      const opts = useGet
+        ? {method:'GET', cache:'no-store'}
+        : {method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:'value='+encoded, cache:'no-store'};
+      const target = useGet ? `${url}&value=${encoded}` : url;
+      const res = await fetch(target, opts);
+      const txt = await res.text().catch(()=>'');
+      if(!res.ok) throw new Error((useGet?'GET':'POST') + ' ' + res.status);
+      let data = null;
+      try{ data = JSON.parse(txt); }catch(e){}
+      if(data && data.status === 1) return true;
+      throw new Error((useGet?'GET':'POST') + ' risposta: ' + txt.slice(0,60));
+    }catch(e){
+      lastErr = e;
+    }
   }
-  return true;
+  throw lastErr || new Error('Scrittura non riuscita');
 }
 
 async function publishState(state){
@@ -115,20 +126,15 @@ async function sendAction(action){
   if(!sess || !sess.roomCode) return;
   const payloadAction = Object.assign({actionId: actionId(), from: sess.name, ts: Date.now()}, action);
   const key = roomKey(sess.roomCode, 'actions');
-  // Append queue with contention retry: verify our action is actually stored.
-  for(let attempt=0; attempt<6; attempt++){
-    const q = await tdbGet(key);
-    const arr = Array.isArray(q) ? q : (q && Array.isArray(q.actions) ? q.actions : []);
-    if(!arr.some(a => a && a.actionId === payloadAction.actionId)){
-      arr.push(payloadAction);
-      await tdbSet(key, {actions: arr.slice(-300)});
-    }
-    const verify = await tdbGet(key);
-    const vArr = Array.isArray(verify) ? verify : (verify && Array.isArray(verify.actions) ? verify.actions : []);
-    if(vArr.some(a => a && a.actionId === payloadAction.actionId)) return;
-    await new Promise(r => setTimeout(r, 250 + attempt * 150));
+  // Single append (with POST->GET fallback inside tdbSet) to respect free-tier write limits.
+  const q = await tdbGet(key);
+  const arr = Array.isArray(q) ? q : (q && Array.isArray(q.actions) ? q.actions : []);
+  if(!arr.some(a => a && a.actionId === payloadAction.actionId)){
+    arr.push(payloadAction);
+    await tdbSet(key, {actions: arr.slice(-300)});
   }
-  throw new Error('Impossibile accodare azione: riprova');
+  _lastSendError = '';
+  return;
 }
 
 async function pollOnce(){
@@ -154,7 +160,7 @@ async function pollOnce(){
         setState(state);
         render();
         try{ await publishState(_state); }catch(e){ setSyncStatus('error','salvataggio'); return; }
-      } else if(Date.now() - _lastPublishedAt > 8000){
+      } else if(Date.now() - _lastPublishedAt > 20000){
         try{ await publishState(_state); }catch(e){ setSyncStatus('error','salvataggio'); return; }
       }
       persistSeenActions(sess.roomCode);
@@ -193,8 +199,9 @@ function setSyncStatus(status, role='', extra=''){
     if(!el) return;
     const isMasterEl = id === 'sync-status-master';
     if(status === 'ok'){
-      el.textContent = 'Sincronizzazione: attiva' + (extra ? ' ' + extra : '');
-      el.style.color = '#3f5f52';
+      const warn = (!isMasterEl && _lastSendError) ? ' · ERRORE INVIO: ' + _lastSendError : '';
+      el.textContent = 'Sincronizzazione: attiva' + (extra ? ' ' + extra : '') + warn;
+      el.style.color = warn ? '#8a3b2e' : '#3f5f52';
     } else if(status === 'notfound' && !isMasterEl){
       el.textContent = 'Stanza non trovata: controlla il codice partita e che il master abbia la pagina aperta.';
       el.style.color = '#8a3b2e';
@@ -214,7 +221,7 @@ function startPolling(){
   pollOnce();
   _pollTimer = setInterval(async () => {
     await pollOnce();
-  }, 2500);
+  }, 3000);
 }
 function stopPolling(){
   if(_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
@@ -314,7 +321,8 @@ async function playerLogin(){
     await sendAction({kind:'join', name});
   }catch(e){
     console.warn('Join send failed, will retry', e);
-    setSyncStatus('error','invio join');
+    _lastSendError = (e && e.message) ? e.message.slice(0,60) : 'invio join';
+    setSyncStatus('error', _lastSendError);
     const statusText = document.getElementById('waiting-status-text');
     if(statusText) statusText.textContent = 'Non riesco a contattare la stanza online. Controlla connessione/rete e premi "Riprova sincronizzazione" (il master deve avere la pagina aperta).';
   }
@@ -356,7 +364,7 @@ function maybeAutoJoin(state, sess){
   // only auto-join in lobby (after reset/full reset players need to re-enter)
   if(state.phase !== 'lobby') return;
   const now = Date.now();
-  if(now - _lastJoinTry < 5000) return;
+  if(now - _lastJoinTry < 12000) return;
   _lastJoinTry = now;
   playerSend({kind:'join', name: sess.name});
 }
@@ -865,7 +873,8 @@ async function playerSend(action){
     await sendAction(action);
   }catch(e){
     console.warn('send failed', e);
-    setSyncStatus('error','invio azione');
+    _lastSendError = (e && e.message) ? e.message.slice(0,60) : 'invio azione';
+    setSyncStatus('error', _lastSendError);
   }
 }
 
