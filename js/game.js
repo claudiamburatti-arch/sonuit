@@ -158,7 +158,7 @@ async function pollOnce(){
         try{ await publishState(_state); }catch(e){ setSyncStatus('error','salvataggio'); return; }
       }
       persistSeenActions(sess.roomCode);
-      setSyncStatus('ok');
+      setSyncStatus('ok', 'master', `· ${state.players.length} giocatori in sala`);
     } else {
       // Player: read state published by master.
       const remote = await tdbGet(roomKey(sess.roomCode, 'state'));
@@ -169,8 +169,10 @@ async function pollOnce(){
           setState(remote);
           render();
         }
+        setSyncStatus('ok');
+      } else {
+        setSyncStatus('notfound');
       }
-      setSyncStatus('ok');
     }
   }catch(e){
     console.warn('pollOnce error', e);
@@ -183,14 +185,25 @@ async function pollOnce(){
 // legacy no-op (pollOnce handles sync now)
 async function handlePayload(){}
 
-function setSyncStatus(status, detail=''){
+function setSyncStatus(status, role='', extra=''){
   const ids = ['sync-status','sync-status-master'];
   ids.forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
-    if(status === 'ok'){ el.textContent = 'Sincronizzazione: attiva'; el.style.color = '#3f5f52'; }
-    else if(status === 'error'){ el.textContent = 'Sincronizzazione: problema di connessione' + (detail?` (${detail})`:'') + '. Verifica rete/firewall.'; el.style.color = '#8a3b2e'; }
-    else { el.textContent = 'Sincronizzazione: in corso...'; el.style.color = ''; }
+    const isMasterEl = id === 'sync-status-master';
+    if(status === 'ok'){
+      el.textContent = 'Sincronizzazione: attiva' + (isMasterEl && extra ? ' ' + extra : '');
+      el.style.color = '#3f5f52';
+    } else if(status === 'notfound' && !isMasterEl){
+      el.textContent = 'Stanza non trovata: controlla il codice partita e che il master abbia la pagina aperta.';
+      el.style.color = '#8a3b2e';
+    } else if(status === 'error'){
+      el.textContent = 'Sincronizzazione: problema di connessione' + (extra?` (${extra})`:'') + '. Verifica rete/firewall.';
+      el.style.color = '#8a3b2e';
+    } else {
+      el.textContent = 'Sincronizzazione: in corso...';
+      el.style.color = '';
+    }
   });
 }
 
