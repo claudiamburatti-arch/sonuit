@@ -6,7 +6,7 @@ Sito statico del progetto **Sonuit** — gioco cooperativo di improvvisazione mu
 
 - `index.html` — storia e introduzione al gioco
 - `regole.html` — regole, turni, punteggio
-- `mazzo.html` — sfoglia l'intero mazzo (40 carte pittoriche in formato orizzontale, con fronte e dorso Sonuit) e i crediti immagini
+- `mazzo.html` — sfoglia l'intero mazzo (40 carte pittoriche in formato orizzontale, solo fronte) e i crediti immagini
 - `gioca.html` — stanza multiutente (master/giocatori), estrazione, quaterna, voto e tableau integrato
 
 ## Stanza di gioco (pagina Gioca)

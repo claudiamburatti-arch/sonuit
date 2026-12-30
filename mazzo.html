@@ -40,7 +40,7 @@
             <div class="section-label">La collezione</div>
             <p class="deck-count" id="deck-count">40 carte</p>
           </div>
-          <p class="muted small" style="max-width:420px;margin:0;">Clicca su una carta per vederla in grande. Ogni carta è orizzontale e mostra l'opera accanto al dorso Sonuit; riporta solo autore e anno, senza titoli o descrizioni che possano influenzare il gioco.</p>
+          <p class="muted small" style="max-width:420px;margin:0;">Clicca su una carta per vederla in grande. Ogni carta è orizzontale e riporta solo autore e anno, senza titoli o descrizioni che possano influenzare il gioco.</p>
         </div>
         <div class="deck-grid" id="deck-grid" aria-label="Carte del mazzo"></div>
       </div>
@@ -83,7 +83,7 @@
       </div>
     </div>
   </footer>
-  <script src="js/deck.js?v=2"></script>
+  <script src="js/deck.js?v=3"></script>
   <script src="js/app.js"></script>
   <script>
     const grid = document.getElementById('deck-grid');
@@ -96,7 +96,7 @@
     function renderGrid(){
       grid.innerHTML = cards.map((c, i) => `
         <button class="deck-card" data-index="${i}" aria-label="Apri carta Sonuit">
-          <div class="deck-card-inner">${c.svg}</div>
+          <div class="deck-card-inner">${c.browseSvg}</div>
         </button>
       `).join('');
       document.getElementById('deck-count').textContent = cards.length + ' carte';
@@ -108,7 +108,7 @@
     function openModal(index){
       currentIndex = (index + cards.length) % cards.length;
       const c = cards[currentIndex];
-      modalCard.innerHTML = c.svg;
+      modalCard.innerHTML = c.browseSvg;
       modalTitle.textContent = c.title;
       modal.classList.add('open');
       modal.setAttribute('aria-hidden','false');
