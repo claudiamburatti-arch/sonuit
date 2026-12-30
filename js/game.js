@@ -169,7 +169,8 @@ async function pollOnce(){
           setState(remote);
           render();
         }
-        setSyncStatus('ok');
+        const meInRoom = (remote.players || []).some(p => p.name.toLowerCase() === sess.name.toLowerCase());
+        setSyncStatus('ok', 'player', meInRoom ? '· sei in sala' : '· join in attesa, premi Riprova sincronizzazione');
       } else {
         setSyncStatus('notfound');
       }
@@ -192,7 +193,7 @@ function setSyncStatus(status, role='', extra=''){
     if(!el) return;
     const isMasterEl = id === 'sync-status-master';
     if(status === 'ok'){
-      el.textContent = 'Sincronizzazione: attiva' + (isMasterEl && extra ? ' ' + extra : '');
+      el.textContent = 'Sincronizzazione: attiva' + (extra ? ' ' + extra : '');
       el.style.color = '#3f5f52';
     } else if(status === 'notfound' && !isMasterEl){
       el.textContent = 'Stanza non trovata: controlla il codice partita e che il master abbia la pagina aperta.';
@@ -311,7 +312,6 @@ async function playerLogin(){
   startPolling();
   try{
     await sendAction({kind:'join', name});
-    setSyncStatus('ok');
   }catch(e){
     console.warn('Join send failed, will retry', e);
     setSyncStatus('error','invio join');
@@ -863,7 +863,6 @@ async function masterApply(action){
 async function playerSend(action){
   try{
     await sendAction(action);
-    setSyncStatus('ok');
   }catch(e){
     console.warn('send failed', e);
     setSyncStatus('error','invio azione');
@@ -1054,6 +1053,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // ask master for current state / ensure joined
       setTimeout(()=>{ playerSend({kind:'join', name: sess.name}); }, 400);
     } else if(sess.role === 'master'){
+      _seenActionIds = loadSeenActions(sess.roomCode);
       // republish cached/current state so players can resync
       setTimeout(()=>{ publishState(getState()).catch(()=>{}); }, 400);
     }
