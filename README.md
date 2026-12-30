@@ -6,7 +6,7 @@ Sito statico del progetto **Sonuit** — gioco cooperativo di improvvisazione mu
 
 - `index.html` — storia e introduzione al gioco
 - `regole.html` — regole, turni, punteggio
-- `mazzo.html` — sfoglia l'intero mazzo (26 carte pittoriche)
+- `mazzo.html` — sfoglia l'intero mazzo (40 carte pittoriche in formato orizzontale, con fronte e dorso Sonuit) e i crediti immagini
 - `gioca.html` — stanza multiutente (master/giocatori), estrazione, quaterna, voto e tableau integrato
 
 ## Stanza di gioco (pagina Gioca)
@@ -31,8 +31,10 @@ Sincronizzazione multi-dispositivo tramite codice partita numerico a 6 cifre (st
 
 - Dorso: `assets/img/dorso.jpg`
 - Tableau: `assets/img/tableau.jpg`
-- Fronte delle 26 carte: `assets/cards/c01.jpg` … `c26.jpg`, ridimensionate da immagini fornite per l'uso didattico del progetto.
-- **Nota:** l'uso didattico non equivale automaticamente a licenza d'uso. Prima della diffusione pubblica, verificare la licenza di ciascuna opera (molte sono di pubblico dominio, come Turner, Church, Bierstadt, Sohlberg, Kuindzhi, Innes, Knight, Stokes; per opere moderne controllare autore/diritti o sostituirle con immagini CC0/pubblico dominio).
+- Fronte delle 40 carte: `assets/cards/c01.jpg` … `c40.jpg`. Ogni carta riporta solo autore e anno (quando noti): nessun titolo o descrizione che possa influenzare i giocatori. I titoli delle opere e le fonti compaiono solo nella sezione **Crediti immagini** di `mazzo.html`.
+- Carte `c01`–`c26`: immagini fornite per l'uso didattico del progetto, ridimensionate e convertite in JPEG. Per 3 immagini (c12, c22, c26) l'attribuzione non è ancora confermata.
+- Carte `c27`–`c40`: 14 opere verificate di pubblico dominio / CC0 (Monet, Whistler, Hokusai, Redon, Inness, Homer, Signac, Corot, Cézanne, Friedrich, Palmer, Ruisdael, Constable, Van Gogh), scaricate da Wikimedia Commons e creditate con fonte e licenza in `mazzo.html`.
+- **Nota:** l'uso didattico non equivale automaticamente a licenza d'uso. Prima della diffusione pubblica, verificare la licenza delle opere delle carte `c01`–`c26` (molte sono di pubblico dominio, come Turner, Church, Bierstadt, Sohlberg, Kuindzhi, Innes, Knight, Stokes; per opere moderne controllare autore/diritti o sostituirle con immagini CC0/pubblico dominio).
 
 ## Pubblicazione
 

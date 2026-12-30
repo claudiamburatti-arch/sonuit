@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Il mazzo — Sonuit</title>
-  <meta name="description" content="Sfoglia il mazzo di Sonuit: 26 carte pittoriche, pensate per accendere l'immaginazione e l'improvvisazione musicale.">
+  <meta name="description" content="Sfoglia il mazzo di Sonuit: 40 carte pittoriche, pensate per accendere l'immaginazione e l'improvvisazione musicale.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
@@ -28,7 +28,7 @@
     <section class="page-hero">
       <div class="inner">
         <p class="eyebrow">Il mazzo</p>
-        <h1>Sedici soglie<br><em>verso il suono.</em></h1>
+        <h1>Quaranta soglie<br><em>verso il suono.</em></h1>
         <p class="lead">Ogni carta è un'immagine aperta: non dice cosa suonare, suggerisce un'atmosfera. Sfoglia il mazzo, soffermati su un dettaglio, lascia che un suono arrivi.</p>
       </div>
     </section>
@@ -38,11 +38,20 @@
         <div class="deck-toolbar">
           <div>
             <div class="section-label">La collezione</div>
-            <p class="deck-count" id="deck-count">26 carte</p>
+            <p class="deck-count" id="deck-count">40 carte</p>
           </div>
-          <p class="muted small" style="max-width:420px;margin:0;">Clicca su una carta per vederla in grande. Durante il gioco le carte vengono usate senza titolo, per lasciare spazio all'interpretazione.</p>
+          <p class="muted small" style="max-width:420px;margin:0;">Clicca su una carta per vederla in grande. Ogni carta è orizzontale e mostra l'opera accanto al dorso Sonuit; riporta solo autore e anno, senza titoli o descrizioni che possano influenzare il gioco.</p>
         </div>
         <div class="deck-grid" id="deck-grid" aria-label="Carte del mazzo"></div>
+      </div>
+    </section>
+
+    <section class="section credits-section" id="crediti">
+      <div class="inner">
+        <div class="section-label">Crediti immagini</div>
+        <h2>Le opere del mazzo</h2>
+        <p class="muted" style="max-width:680px;">I titoli delle opere compaiono solo qui, nei crediti, e mai sulle carte da gioco. Le carte 27–40 sono opere di pubblico dominio o CC0, tratte da collezioni aperte e da Wikimedia Commons. Per le carte 1–26, fornite per il progetto didattico, l'uso in classe non equivale a licenza d'uso: verifica i diritti delle opere moderne prima di una diffusione pubblica.</p>
+        <div id="credits-content"></div>
       </div>
     </section>
   </main>
@@ -54,8 +63,6 @@
       <div class="modal-info">
         <p class="label">Carta di Sonuit</p>
         <h2 id="modal-title"></h2>
-        <p id="modal-text">Un'immagine da ascoltare. Quale ritmo suggerisce? Quale timbro, quale silenzio? Nel gioco, questa carta diventa una partitura invisibile.</p>
-        <p class="small muted" style="margin-top:18px;">Famiglia: <span id="modal-family"></span></p>
         <div class="modal-nav">
           <button type="button" id="modal-prev">← Precedente</button>
           <button type="button" id="modal-next">Successiva →</button>
@@ -76,30 +83,20 @@
       </div>
     </div>
   </footer>
-  <script src="js/deck.js"></script>
+  <script src="js/deck.js?v=2"></script>
   <script src="js/app.js"></script>
   <script>
     const grid = document.getElementById('deck-grid');
     const modal = document.getElementById('card-modal');
     const modalCard = document.getElementById('modal-card');
     const modalTitle = document.getElementById('modal-title');
-    const modalFamily = document.getElementById('modal-family');
     const cards = getDeck();
     let currentIndex = 0;
 
-    function familyLabel(f){
-      const map = {atmosfera:'Atmosfera', sogno:'Sogno', tempo:'Tempo', mare:'Mare', musica:'Musica', equilibrio:'Equilibrio', mistero:'Mistero', notte:'Notte', viaggio:'Viaggio', mondo:'Mondo', soglia:'Soglia', natura:'Natura', riflesso:'Riflesso', meraviglia:'Meraviglia', teatro:'Teatro', origine:'Origine'};
-      return map[f] || f;
-    }
-
     function renderGrid(){
       grid.innerHTML = cards.map((c, i) => `
-        <button class="deck-card" data-index="${i}" aria-label="Apri carta ${escapeHtml(c.title)}">
+        <button class="deck-card" data-index="${i}" aria-label="Apri carta Sonuit">
           <div class="deck-card-inner">${c.svg}</div>
-          <div class="deck-card-meta">
-            <p class="deck-card-name">${escapeHtml(c.title)}</p>
-            <span class="deck-card-family">${escapeHtml(familyLabel(c.family))}</span>
-          </div>
         </button>
       `).join('');
       document.getElementById('deck-count').textContent = cards.length + ' carte';
@@ -113,7 +110,6 @@
       const c = cards[currentIndex];
       modalCard.innerHTML = c.svg;
       modalTitle.textContent = c.title;
-      modalFamily.textContent = familyLabel(c.family);
       modal.classList.add('open');
       modal.setAttribute('aria-hidden','false');
       document.body.style.overflow = 'hidden';
@@ -136,7 +132,48 @@
       if(e.key === 'ArrowRight') nav(1);
     });
 
+    function renderCredits(){
+      const box = document.getElementById('credits-content');
+      const num = c => '#' + c.id.slice(1);
+      const pdRows = cards.filter(c => SONUIT_CREDITS[c.id]).map(c => {
+        const cr = SONUIT_CREDITS[c.id];
+        const url = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(cr.file).replace(/%3A/g, ':');
+        return `<tr>
+          <td class="credit-num">${num(c)}</td>
+          <td>${escapeHtml(c.author)}</td>
+          <td>${escapeHtml(c.year || '—')}</td>
+          <td><em>${escapeHtml(cr.work)}</em></td>
+          <td>${escapeHtml(cr.source)} · <a href="${url}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></td>
+        </tr>`;
+      }).join('');
+      box.innerHTML = `
+        <h3 class="credit-heading">Carte 1–26 · immagini fornite per il progetto</h3>
+        <div class="table-wrap">
+          <table class="credit-table">
+            <thead><tr><th>Carta</th><th>Autore</th><th>Anno</th><th>Nota</th></tr></thead>
+            <tbody>
+              ${cards.filter(c => !SONUIT_CREDITS[c.id]).map(c => `<tr>
+                <td class="credit-num">${num(c)}</td>
+                <td>${escapeHtml(c.author || 'Attribuzione non confermata')}</td>
+                <td>${escapeHtml(c.year || '—')}</td>
+                <td>${c.author ? 'Immagine fornita · diritti da verificare' : 'Immagine fornita · opera e autore da identificare'}</td>
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+        <h3 class="credit-heading">Carte 27–40 · pubblico dominio / CC0</h3>
+        <div class="table-wrap">
+          <table class="credit-table">
+            <thead><tr><th>Carta</th><th>Autore</th><th>Anno</th><th>Opera</th><th>Fonte e licenza</th></tr></thead>
+            <tbody>${pdRows}</tbody>
+          </table>
+        </div>
+        <p class="small muted" style="margin-top:18px;">Dorso e tableau: immagini fornite per il progetto didattico (<code>assets/img/dorso.jpg</code>, <code>assets/img/tableau.jpg</code>).</p>
+      `;
+    }
+
     renderGrid();
+    renderCredits();
   </script>
 </body>
 </html>
