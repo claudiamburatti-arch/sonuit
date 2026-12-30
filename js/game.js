@@ -1,19 +1,21 @@
 /**
  * Sonuit room game logic (multi-device).
- * Uses ntfy.sh as a lightweight message bus (no API key, static-site friendly).
- * - Master is the authority: receives actions and publishes full state snapshots.
- * - Players send actions and listen for state snapshots.
- * Room code identifies the shared ntfy topic: sonuit-game-<code>.
+ * Shared state via textdb.online (CORS-friendly, static-site compatible).
+ * - Master is the authority: reads actions, applies them, publishes full state.
+ * - Players send actions and poll state.
+ * Room code identifies the shared keys.
  */
 const SESSION_KEY = 'sonuit_session_v2';
-// Single base to avoid split-brain across devices.
-const NTFY_BASE = 'https://ntfy.sh';
+const TDB = 'https://textdb.online';
 
-function roomTopic(code){ return `sonuit-game-${String(code||'').toLowerCase().trim()}`; }
+function roomKey(code, suffix){ 
+  const base = `sonuit4_${String(code||'').toLowerCase().trim()}`;
+  return suffix ? `${base}_${suffix}` : base;
+}
 
 function defaultState(code){
   return {
-    version: 3,
+    version: 4,
     roomCode: code || '',
     phase: 'lobby', // lobby | playing
     players: [], // {name, cardId, joinedAt}
@@ -29,11 +31,11 @@ function defaultState(code){
 
 let _state = null;
 let _pollTimer = null;
-let _lastSeenId = '';
 let _lastPublishedAt = 0;
+let _pollInFlight = false;
+let _lastRemoteSig = '';
 const STATE_CACHE_PREFIX = 'sonuit_state_';
 const SEEN_ACTIONS_PREFIX = 'sonuit_seen_actions_';
-const _seenMsgIds = new Set();
 let _seenActionIds = new Set();
 
 function loadSeenActions(code){
@@ -78,112 +80,116 @@ function makeRoomCode(){
   return out;
 }
 
-async function ntfyPublish(code, payload){
-  const topic = roomTopic(code);
-  const body = JSON.stringify(payload);
-  const res = await fetch(`${NTFY_BASE}/` + encodeURIComponent(topic), {
-    method: 'POST',
-    headers: { 'Content-Type': 'text/plain' },
+async function tdbGet(key){
+  const res = await fetch(`${TDB}/${encodeURIComponent(key)}?t=${Date.now()}`, {cache:'no-store'});
+  if(!res.ok) throw new Error('GET ' + res.status);
+  const txt = await res.text();
+  if(!txt || txt === 'null' || txt === 'undefined') return null;
+  try{ return JSON.parse(txt); }catch(e){ return null; }
+}
+
+async function tdbSet(key, value){
+  const body = 'value=' + encodeURIComponent(JSON.stringify(value));
+  const res = await fetch(`${TDB}/update/?key=${encodeURIComponent(key)}`, {
+    method:'POST',
+    headers:{'Content-Type':'application/x-www-form-urlencoded'},
     body,
-    cache: 'no-store'
+    cache:'no-store'
   });
-  if(!res.ok) {
+  if(!res.ok){
     const txt = await res.text().catch(()=>'');
-    setSyncStatus('error');
-    throw new Error('Publish failed: ' + res.status + ' ' + txt.slice(0,120));
+    throw new Error('SET ' + res.status + ' ' + txt.slice(0,80));
   }
-  setSyncStatus('ok');
-  return await res.json().catch(()=>null);
+  return true;
 }
 
 async function publishState(state){
   const sess = getSession();
-  if(!sess || sess.role !== 'master') return;
+  if(!sess || sess.role !== 'master' || !state) return;
   _lastPublishedAt = Date.now();
-  await ntfyPublish(sess.roomCode, {type:'state', state});
-}
-
-function actionId(){
-  return 'a_' + Math.random().toString(36).slice(2,10) + Date.now().toString(36).slice(-4);
+  await tdbSet(roomKey(sess.roomCode, 'state'), state);
 }
 
 async function sendAction(action){
   const sess = getSession();
   if(!sess || !sess.roomCode) return;
   const payloadAction = Object.assign({actionId: actionId(), from: sess.name, ts: Date.now()}, action);
-  await ntfyPublish(sess.roomCode, {type:'action', action: payloadAction});
+  const key = roomKey(sess.roomCode, 'actions');
+  // Append queue with contention retry: verify our action is actually stored.
+  for(let attempt=0; attempt<6; attempt++){
+    const q = await tdbGet(key);
+    const arr = Array.isArray(q) ? q : (q && Array.isArray(q.actions) ? q.actions : []);
+    if(!arr.some(a => a && a.actionId === payloadAction.actionId)){
+      arr.push(payloadAction);
+      await tdbSet(key, {actions: arr.slice(-300)});
+    }
+    const verify = await tdbGet(key);
+    const vArr = Array.isArray(verify) ? verify : (verify && Array.isArray(verify.actions) ? verify.actions : []);
+    if(vArr.some(a => a && a.actionId === payloadAction.actionId)) return;
+    await new Promise(r => setTimeout(r, 250 + attempt * 150));
+  }
+  throw new Error('Impossibile accodare azione: riprova');
 }
 
 async function pollOnce(){
   const sess = getSession();
   if(!sess || !sess.roomCode) return;
-  const topic = roomTopic(sess.roomCode);
-  const url = `${NTFY_BASE}/` + encodeURIComponent(topic) + `/json?since=30m&poll=1`;
-  let res;
+  if(_pollInFlight) return;
+  _pollInFlight = true;
   try{
-    res = await fetch(url, {cache:'no-store'});
-  }catch(e){
-    setSyncStatus('error');
-    return;
-  }
-  if(!res.ok){ setSyncStatus('error'); return; }
-  setSyncStatus('ok');
-  const text = await res.text();
-  if(!text) return;
-  const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
-  const messages = [];
-  for(const line of lines){
-    let msg;
-    try{ msg = JSON.parse(line); }catch(e){ continue; }
-    if(!msg || msg.event !== 'message' || !msg.id) continue;
-    if(_seenMsgIds.has(msg.id)) continue;
-    messages.push(msg);
-  }
-  messages.sort((a,b)=>(a.time||0)-(b.time||0));
-  for(const msg of messages){
-    _seenMsgIds.add(msg.id);
-    let payload;
-    try{ payload = JSON.parse(msg.message); }catch(e){ continue; }
-    await handlePayload(payload);
-  }
-}
-
-async function handlePayload(payload){
-  if(!payload || !payload.type) return;
-  const sess = getSession();
-  if(!sess) return;
-
-  if(payload.type === 'state' && payload.state){
-    setState(payload.state);
-    render();
-    return;
-  }
-
-  if(payload.type === 'action' && payload.action && sess.role === 'master'){
-    const aid = payload.action.actionId;
-    if(aid && _seenActionIds.has(aid)) return;
-    if(aid) _seenActionIds.add(aid);
-    const changed = applyAction(_state || defaultState(sess.roomCode), payload.action);
-    if(changed){
-      setState(_state);
-      render();
-      try{ await publishState(_state); }catch(e){ /* will retry on next action */ }
-    } else {
-      // still publish state periodically? no, but helps resync
-      if(_state && (Date.now() - _lastPublishedAt > 5000)){
-        try{ await publishState(_state); }catch(e){}
+    if(sess.role === 'master'){
+      // Read actions queue, apply unseen, publish state.
+      const q = await tdbGet(roomKey(sess.roomCode, 'actions'));
+      const actions = Array.isArray(q) ? q : (q && Array.isArray(q.actions) ? q.actions : []);
+      let changed = false;
+      const state = _state || defaultState(sess.roomCode);
+      for(const action of actions){
+        if(!action || !action.actionId) continue;
+        if(_seenActionIds.has(action.actionId)) continue;
+        _seenActionIds.add(action.actionId);
+        const did = applyAction(state, action);
+        if(did) changed = true;
       }
+      if(changed || !_state){
+        setState(state);
+        render();
+        try{ await publishState(_state); }catch(e){ setSyncStatus('error','salvataggio'); return; }
+      } else if(Date.now() - _lastPublishedAt > 8000){
+        try{ await publishState(_state); }catch(e){ setSyncStatus('error','salvataggio'); return; }
+      }
+      persistSeenActions(sess.roomCode);
+      setSyncStatus('ok');
+    } else {
+      // Player: read state published by master.
+      const remote = await tdbGet(roomKey(sess.roomCode, 'state'));
+      if(remote && typeof remote === 'object' && remote.roomCode){
+        const sig = JSON.stringify(remote);
+        if(sig !== _lastRemoteSig){
+          _lastRemoteSig = sig;
+          setState(remote);
+          render();
+        }
+      }
+      setSyncStatus('ok');
     }
+  }catch(e){
+    console.warn('pollOnce error', e);
+    setSyncStatus('error', (e && e.message) ? e.message.slice(0,40) : 'rete');
+  }finally{
+    _pollInFlight = false;
   }
 }
 
-function setSyncStatus(status){
+// legacy no-op (pollOnce handles sync now)
+async function handlePayload(){}
+
+function setSyncStatus(status, detail=''){
   const ids = ['sync-status','sync-status-master'];
   ids.forEach(id=>{
     const el = document.getElementById(id);
     if(!el) return;
     if(status === 'ok'){ el.textContent = 'Sincronizzazione: attiva'; el.style.color = '#3f5f52'; }
-    else if(status === 'error'){ el.textContent = 'Sincronizzazione: problema di connessione (verifica rete/firewall)'; el.style.color = '#8a3b2e'; }
+    else if(status === 'error'){ el.textContent = 'Sincronizzazione: problema di connessione' + (detail?` (${detail})`:'') + '. Verifica rete/firewall.'; el.style.color = '#8a3b2e'; }
     else { el.textContent = 'Sincronizzazione: in corso...'; el.style.color = ''; }
   });
 }
@@ -194,12 +200,7 @@ function startPolling(){
   pollOnce();
   _pollTimer = setInterval(async () => {
     await pollOnce();
-    // master heartbeat: republish state occasionally so late joiners sync
-    const sess = getSession();
-    if(sess && sess.role === 'master' && _state && (Date.now() - _lastPublishedAt > 8000)){
-      try{ await publishState(_state); }catch(e){}
-    }
-  }, 2000);
+  }, 2500);
 }
 function stopPolling(){
   if(_pollTimer) { clearInterval(_pollTimer); _pollTimer = null; }
@@ -297,10 +298,12 @@ async function playerLogin(){
   startPolling();
   try{
     await sendAction({kind:'join', name});
+    setSyncStatus('ok');
   }catch(e){
     console.warn('Join send failed, will retry', e);
+    setSyncStatus('error','invio join');
     const statusText = document.getElementById('waiting-status-text');
-    if(statusText) statusText.textContent = 'Connessione alla partita in corso... se il codice è corretto verrai aggiunto alla sala (richiede che la pagina del master sia aperta).';
+    if(statusText) statusText.textContent = 'Non riesco a contattare la stanza online. Controlla connessione/rete e premi "Riprova sincronizzazione" (il master deve avere la pagina aperta).';
   }
 }
 
@@ -308,6 +311,7 @@ function logout(){
   stopPolling();
   clearSession();
   _state = null;
+  _lastRemoteSig = '';
   _lastSeenId = '';
   document.getElementById('room-section').classList.add('hidden');
   document.getElementById('auth-section').classList.remove('hidden');
@@ -844,7 +848,13 @@ async function masterApply(action){
 }
 
 async function playerSend(action){
-  try{ await sendAction(action); }catch(e){ console.warn('send failed', e); }
+  try{
+    await sendAction(action);
+    setSyncStatus('ok');
+  }catch(e){
+    console.warn('send failed', e);
+    setSyncStatus('error','invio azione');
+  }
 }
 
 function applyAction(state, action){
@@ -1001,10 +1011,12 @@ function bindRoom(){
   const retrySync = document.getElementById('retry-sync-btn');
   if(retrySync) retrySync.addEventListener('click', async () => {
     setSyncStatus('pending');
-    await pollOnce();
     const sess = getSession();
     if(sess && sess.role === 'player') await playerSend({kind:'join', name: sess.name});
-    if(sess && sess.role === 'master') await publishState(getState());
+    await pollOnce();
+    if(sess && sess.role === 'master') {
+      try{ await publishState(getState()); }catch(e){ setSyncStatus('error','salvataggio'); }
+    }
   });
 
   // also allow clicking the back image to draw
