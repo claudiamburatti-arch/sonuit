@@ -6,13 +6,12 @@ Sito statico del progetto **Sonuit** — gioco cooperativo di improvvisazione mu
 
 - `index.html` — storia e introduzione al gioco
 - `regole.html` — regole, turni, punteggio
-- `mazzo.html` — sfoglia l'intero mazzo (fronte carte)
-- `gioca.html` — generatore casuale senza reimmissione + stanza multiutente (master/giocatori)
-- `tableau.html` — tableau di 30 caselle con segnalino controllato dal master
+- `mazzo.html` — sfoglia l'intero mazzo (26 carte pittoriche)
+- `gioca.html` — stanza multiutente (master/giocatori), estrazione, quaterna, voto e tableau integrato
 
 ## Stanza di gioco (pagina Gioca)
 
-Modalità pensata per uso locale/in aula (sito statico, nessun backend): lo stato è salvato nel `localStorage` del browser. Per più utenti sullo stesso dispositivo, aprire la pagina in più schede/finestre.
+Sincronizzazione multi-dispositivo tramite codice partita numerico a 6 cifre (stato condiviso su `textdb.online`, master autorità: i giocatori inviano azioni, il master applica e pubblica lo stato; la pagina del master deve restare aperta).
 
 - **Master**: username `Claster`, password `Claster`
 - **Giocatori base**: solo nome utente (minimo 2, massimo 6)
@@ -25,9 +24,16 @@ Modalità pensata per uso locale/in aula (sito statico, nessun backend): lo stat
 
 ## Tableau
 
-- 30 caselle, segnalino sulla casella 1
-- Solo il master (Claster / Claster) può muovere il segnalino di 1-4 caselle al termine di ogni round
+- 30 caselle numerate sull'immagine `assets/img/tableau.jpg`, segnalino sulla casella 1
+- Solo il master può muovere il segnalino di 1-4 caselle al termine di ogni round
+
+## Immagini e diritti
+
+- Dorso: `assets/img/dorso.jpg`
+- Tableau: `assets/img/tableau.jpg`
+- Fronte delle 26 carte: `assets/cards/c01.jpg` … `c26.jpg`, ridimensionate da immagini fornite per l'uso didattico del progetto.
+- **Nota:** l'uso didattico non equivale automaticamente a licenza d'uso. Prima della diffusione pubblica, verificare la licenza di ciascuna opera (molte sono di pubblico dominio, come Turner, Church, Bierstadt, Sohlberg, Kuindzhi, Innes, Knight, Stokes; per opere moderne controllare autore/diritti o sostituirle con immagini CC0/pubblico dominio).
 
 ## Pubblicazione
 
-Il progetto è pronto per GitHub Pages (sito statico). La cartella da pubblicare è `sonuit-site/`.
+Il progetto è pronto per GitHub Pages (sito statico): la cartella da pubblicare è la radice del repository.
