@@ -6,6 +6,7 @@
  * Room code identifies the shared ntfy topic: sonuit-game-<code>.
  */
 const SESSION_KEY = 'sonuit_session_v2';
+// Single base to avoid split-brain across devices.
 const NTFY_BASE = 'https://ntfy.sh';
 
 function roomTopic(code){ return `sonuit-game-${String(code||'').toLowerCase().trim()}`; }
@@ -80,7 +81,7 @@ function makeRoomCode(){
 async function ntfyPublish(code, payload){
   const topic = roomTopic(code);
   const body = JSON.stringify(payload);
-  const res = await fetch(`${NTFY_BASE}/${encodeURIComponent(topic)}`, {
+  const res = await fetch(`${NTFY_BASE}/` + encodeURIComponent(topic), {
     method: 'POST',
     headers: { 'Content-Type': 'text/plain' },
     body,
@@ -88,10 +89,11 @@ async function ntfyPublish(code, payload){
   });
   if(!res.ok) {
     const txt = await res.text().catch(()=>'');
+    setSyncStatus('error');
     throw new Error('Publish failed: ' + res.status + ' ' + txt.slice(0,120));
   }
-  const data = await res.json().catch(()=>null);
-  return data;
+  setSyncStatus('ok');
+  return await res.json().catch(()=>null);
 }
 
 async function publishState(state){
@@ -116,11 +118,16 @@ async function pollOnce(){
   const sess = getSession();
   if(!sess || !sess.roomCode) return;
   const topic = roomTopic(sess.roomCode);
-  // poll recent messages and dedupe client-side (avoids missing messages with id cursor)
-  const url = `${NTFY_BASE}/${encodeURIComponent(topic)}/json?since=30m&poll=1`;
+  const url = `${NTFY_BASE}/` + encodeURIComponent(topic) + `/json?since=30m&poll=1`;
   let res;
-  try{ res = await fetch(url, {cache:'no-store'}); }catch(e){ return; }
-  if(!res.ok) return;
+  try{
+    res = await fetch(url, {cache:'no-store'});
+  }catch(e){
+    setSyncStatus('error');
+    return;
+  }
+  if(!res.ok){ setSyncStatus('error'); return; }
+  setSyncStatus('ok');
   const text = await res.text();
   if(!text) return;
   const lines = text.split('\n').map(l=>l.trim()).filter(Boolean);
@@ -132,7 +139,6 @@ async function pollOnce(){
     if(_seenMsgIds.has(msg.id)) continue;
     messages.push(msg);
   }
-  // process in chronological order
   messages.sort((a,b)=>(a.time||0)-(b.time||0));
   for(const msg of messages){
     _seenMsgIds.add(msg.id);
@@ -171,14 +177,26 @@ async function handlePayload(payload){
   }
 }
 
+function setSyncStatus(status){
+  const ids = ['sync-status','sync-status-master'];
+  ids.forEach(id=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(status === 'ok'){ el.textContent = 'Sincronizzazione: attiva'; el.style.color = '#3f5f52'; }
+    else if(status === 'error'){ el.textContent = 'Sincronizzazione: problema di connessione (verifica rete/firewall)'; el.style.color = '#8a3b2e'; }
+    else { el.textContent = 'Sincronizzazione: in corso...'; el.style.color = ''; }
+  });
+}
+
 function startPolling(){
   stopPolling();
+  setSyncStatus('pending');
   pollOnce();
   _pollTimer = setInterval(async () => {
     await pollOnce();
     // master heartbeat: republish state occasionally so late joiners sync
     const sess = getSession();
-    if(sess && sess.role === 'master' && _state && (Date.now() - _lastPublishedAt > 10000)){
+    if(sess && sess.role === 'master' && _state && (Date.now() - _lastPublishedAt > 8000)){
       try{ await publishState(_state); }catch(e){}
     }
   }, 2000);
@@ -980,6 +998,14 @@ function bindRoom(){
   });
   const tReset = document.getElementById('tableau-reset-btn');
   if(tReset) tReset.addEventListener('click', resetTableau);
+  const retrySync = document.getElementById('retry-sync-btn');
+  if(retrySync) retrySync.addEventListener('click', async () => {
+    setSyncStatus('pending');
+    await pollOnce();
+    const sess = getSession();
+    if(sess && sess.role === 'player') await playerSend({kind:'join', name: sess.name});
+    if(sess && sess.role === 'master') await publishState(getState());
+  });
 
   // also allow clicking the back image to draw
   document.addEventListener('click', (e) => {
