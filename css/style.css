@@ -122,7 +122,7 @@ body::before{
 
 /* Hero card */
 .hero-card{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}
-.card-float{position:relative;width:min(420px,78vw);transform:rotate(2.5deg);transition:transform .5s ease}
+.card-float{position:relative;width:min(560px,86vw);transform:rotate(2.5deg);transition:transform .5s ease}
 .card-float:hover{transform:rotate(0deg) translateY(-6px)}
 .hero-card-img{
   width:100%;height:auto;display:block;border-radius:14px;

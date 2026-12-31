@@ -1,11 +1,11 @@
 /**
- * Sònuit room game logic (multi-device).
+ * Sonuit room game logic (multi-device).
  * Shared state via textdb.online (CORS-friendly, static-site compatible).
  * - Master is the authority: reads actions, applies them, publishes full state.
  * - Players send actions and poll state.
  * Room code identifies the shared keys.
  */
-const SESSION_KEY = 'sònuit_session_v2';
+const SESSION_KEY = 'sonuit_session_v2';
 const TDB = 'https://textdb.online';
 
 function roomKey(code, suffix){ 
@@ -35,8 +35,8 @@ let _lastPublishedAt = 0;
 let _pollInFlight = false;
 let _lastRemoteSig = '';
 let _lastSendError = '';
-const STATE_CACHE_PREFIX = 'sònuit_state_';
-const SEEN_ACTIONS_PREFIX = 'sònuit_seen_actions_';
+const STATE_CACHE_PREFIX = 'sonuit_state_';
+const SEEN_ACTIONS_PREFIX = 'sonuit_seen_actions_';
 let _seenActionIds = new Set();
 
 function loadSeenActions(code){
@@ -236,7 +236,7 @@ function isMaster(){ const s=getSession(); return s && s.role==='master'; }
 function currentPlayerName(){ const s=getSession(); return s && s.role==='player' ? s.name : null; }
 
 function cardById(id){ return SONUIT_CARDS.find(c=>c.id===id); }
-function cardLabel(c){ return c ? ((c.title || 'Sònuit') + ' · #' + c.id.slice(1)) : ''; }
+function cardLabel(c){ return c ? ((c.title || 'Sonuit') + ' · #' + c.id.slice(1)) : ''; }
 function deckIds(){ return SONUIT_CARDS.map(c=>c.id); }
 
 function availableForDraw(state){
@@ -489,7 +489,7 @@ function renderPlayer(state, sess){
     // show back image in placeholder area
     placeholder.innerHTML = `
       <div style="width:min(280px,100%);margin:0 auto;">
-        <img src="${SONUIT_BACK}" alt="Dorso carta Sònuit" style="width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 16px 40px rgba(30,24,18,.22);border:1px solid rgba(184,145,79,.3);">
+        <img src="${SONUIT_BACK}" alt="Dorso carta Sonuit" style="width:100%;height:auto;display:block;border-radius:10px;box-shadow:0 16px 40px rgba(30,24,18,.22);border:1px solid rgba(184,145,79,.3);">
       </div>
       <p style="margin-top:16px;font-size:13px;color:var(--muted);letter-spacing:.06em;">Clicca sul pulsante per estrarre la tua carta</p>`;
     const avail = availableForDraw(state);
