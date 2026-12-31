@@ -516,10 +516,7 @@ body::before{
 /* Tableau */
 .tableau-wrap{margin-top:36px}
 .tableau-board{
-  background:
-    linear-gradient(180deg, rgba(20,35,61,.18), rgba(20,35,61,.08)),
-    url('../assets/img/tableau-bg.svg') center/cover no-repeat,
-    linear-gradient(180deg, #2a4468 0%, #182a46 100%);
+  background:linear-gradient(180deg, #2a4468 0%, #182a46 100%);
   border:1px solid rgba(184,145,79,.35);padding:36px 28px;position:relative;
   overflow:hidden;
   box-shadow:inset 0 0 120px rgba(0,0,0,.2);
@@ -528,31 +525,11 @@ body::before{
   content:"";position:absolute;top:12px;left:12px;right:12px;bottom:12px;
   border:1px solid rgba(184,145,79,.22);pointer-events:none;
 }
-.tableau-path{
-  display:grid;grid-template-columns:repeat(10, minmax(0,1fr));gap:10px;
-  position:relative;z-index:1;
-}
-@media(max-width:1000px){.tableau-path{grid-template-columns:repeat(6,minmax(0,1fr))}}
-@media(max-width:600px){.tableau-path{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}}
-.tableau-cell{
-  aspect-ratio:1;border:1px solid rgba(90,70,40,.25);background:rgba(251,248,241,.75);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  position:relative;padding:6px;border-radius:3px;min-height:72px;
-}
-.tableau-cell .cell-num{
-  font-family:"Cinzel",serif;font-size:14px;color:#7a6a55;line-height:1;
-}
-.tableau-cell.start .cell-num,.tableau-cell.end .cell-num{color:var(--gold);font-weight:600}
-.tableau-cell.start{background:rgba(184,145,79,.12);border-color:rgba(184,145,79,.45)}
-.tableau-cell.end{background:rgba(110,59,59,.08);border-color:rgba(110,59,59,.35)}
-.tableau-cell.milestone{background:rgba(63,95,82,.08)}
-.tableau-cell.active{background:#fffaf0;border-color:var(--gold);box-shadow:0 0 0 2px rgba(184,145,79,.2), 0 8px 20px rgba(30,24,18,.1)}
-.pawn{
-  width:28px;height:28px;margin-top:6px;
-  filter:drop-shadow(0 3px 4px rgba(0,0,0,.25));
-}
+.tableau-arc-board{padding:30px 18px}
+.tableau-arc-wrap{max-width:980px;margin:0 auto;position:relative;z-index:1}
+.tableau-arc-wrap svg{width:100%;height:auto;display:block}
 .tableau-legend{
-  display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;font-size:13px;color:var(--muted);
+  display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;font-size:13px;color:rgba(236,226,205,.85);
   position:relative;z-index:1;
 }
 .legend-dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:8px;vertical-align:middle;border:1px solid rgba(0,0,0,.1)}
@@ -605,34 +582,4 @@ body::before{
   .page-hero{padding:48px 20px 44px}
   .play-card-stage{min-height:420px;padding:22px}
   .auth-card,.panel,.master-login-inline,.move-panel{padding:22px}
-}
-
-/* Tableau image overlay */
-.tableau-image-board{padding:20px;}
-.tableau-image-wrap{position:relative;width:100%;max-width:980px;margin:0 auto;}
-.tableau-image{width:100%;height:auto;display:block;border-radius:6px;border:1px solid rgba(184,145,79,.35);box-shadow:0 10px 30px rgba(0,0,0,.2);}
-.tableau-markers{position:absolute;inset:0;z-index:2;pointer-events:none;}
-.tableau-marker{
-  position:absolute;transform:translate(-50%,-50%);
-  width:3.2%;aspect-ratio:1;min-width:22px;
-  border-radius:50%;display:flex;align-items:center;justify-content:center;
-  font-family:"Cinzel",serif;font-size:clamp(8px,0.9vw,12px);line-height:1;
-  color:#f6ecd3;background:rgba(30,45,72,.35);
-  border:1px solid rgba(246,236,211,.35);
-  box-shadow:0 1px 4px rgba(0,0,0,.25);
-  text-shadow:0 1px 2px rgba(0,0,0,.7);
-}
-.tableau-marker.start{background:rgba(184,145,79,.35);border-color:rgba(255,230,160,.8);color:#fff8df;}
-.tableau-marker.end{background:rgba(110,59,59,.4);border-color:rgba(255,210,180,.7);color:#fff3e8;}
-.tableau-marker.active{
-  background:rgba(255,248,225,.92);color:#6a4a16;border-color:#f0d37a;
-  box-shadow:0 0 0 2px rgba(240,211,122,.35), 0 6px 14px rgba(0,0,0,.35);
-  transform:translate(-50%,-50%) scale(1.15);z-index:5;
-}
-.tableau-marker .pawn{width:70%;height:70%;margin:0;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));}
-.tableau-marker .marker-num{position:relative;z-index:2;}
-.tableau-marker.active .marker-num{opacity:0;}
-@media(max-width:700px){
-  .tableau-image-board{padding:10px;}
-  .tableau-marker{min-width:16px;font-size:7px;border-width:.5px;}
 }

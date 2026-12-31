@@ -24,13 +24,12 @@ Sincronizzazione multi-dispositivo tramite codice partita numerico a 6 cifre (st
 
 ## Tableau
 
-- 30 caselle numerate sull'immagine `assets/img/tableau.jpg`, segnalino sulla casella 1
+- Percorso curvo di 30 caselle, ognuna una piccola carta numerata (grafica SVG minimal), segnalino sulla casella 1
 - Solo il master può muovere il segnalino di 1-4 caselle al termine di ogni round
 
 ## Immagini e diritti
 
 - Dorso: `assets/img/dorso.jpg`
-- Tableau: `assets/img/tableau.jpg`
 - Fronte delle 52 carte: `assets/cards/c01.jpg` … `c52.jpg`. Ogni carta riporta solo autore e anno (quando noti): nessun titolo o descrizione che possa influenzare i giocatori. I titoli delle opere e le fonti compaiono solo nella sezione **Crediti immagini** di `mazzo.html`.
 - Carte `c01`–`c26` e `c35`–`c39`: immagini fornite per l'uso didattico del progetto, ridimensionate e convertite in JPEG. Per 3 immagini (c12, c22, c26) l'attribuzione non è ancora confermata; per `c35` (Hermann Hendrich), `c37` (Wassily Kandinsky) e `c39` (Karl Nordström) opera e anno non sono ancora verificati.
 - Carte `c27`–`c34` e `c40`–`c52`: 21 opere verificate di pubblico dominio / CC0 (Monet, Whistler, Hokusai, Redon, Inness, Homer, Signac, Corot), scaricate da Wikimedia Commons e creditate con fonte e licenza in `mazzo.html`. Il mazzo completo (52 carte) è pronto per il gioco: anche con 6 giocatori servono solo 24 carte per un round (6 estrazioni + 18 per le quaterne).

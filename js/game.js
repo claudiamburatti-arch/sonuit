@@ -752,46 +752,83 @@ function renderMasterVotes(state){
 
 /* ---------- Tableau ---------- */
 const TOTAL_CELLS = 30;
-// Positions (left%, top%) for each numbered square on assets/img/tableau.jpg.
-// Tuned as a winding path overlay; adjust values if you replace the image.
-const TABLEAU_POSITIONS = {
-  1:[10.5,84.5], 2:[17.5,82.0], 3:[24.5,78.5], 4:[31.5,74.5], 5:[38.5,71.0],
-  6:[45.5,68.0], 7:[52.5,64.5], 8:[59.5,61.5], 9:[66.5,58.0], 10:[73.5,55.0],
-  11:[79.5,50.0], 12:[75.0,43.5], 13:[68.0,40.0], 14:[61.0,38.0], 15:[54.0,36.5],
-  16:[47.0,36.0], 17:[40.0,36.5], 18:[33.0,38.5], 19:[26.0,42.0], 20:[20.0,47.5],
-  21:[22.5,54.0], 22:[29.5,57.0], 23:[36.5,57.5], 24:[43.5,56.0], 25:[50.5,53.5],
-  26:[57.5,51.0], 27:[64.0,47.5], 28:[69.5,42.5], 29:[72.0,35.5], 30:[76.0,28.5]
-};
+// Minimal SVG board: 30 numbered cards along a curved arc.
+const TABLEAU_VIEW = { w: 1040, h: 620, arc: { x0: 40, y0: 520, cx: 520, cy: -160, x1: 1000, y1: 520 } };
+
+function tableauArcPoints(){
+  const a = TABLEAU_VIEW.arc;
+  const bez = t => ({
+    x: (1-t)*(1-t)*a.x0 + 2*(1-t)*t*a.cx + t*t*a.x1,
+    y: (1-t)*(1-t)*a.y0 + 2*(1-t)*t*a.cy + t*t*a.y1
+  });
+  const N = 600, pts = [], dist = [0];
+  for(let i=0;i<=N;i++) pts.push(bez(i/N));
+  for(let i=1;i<=N;i++) dist[i] = dist[i-1] + Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
+  const cells = [];
+  let idx = 0;
+  for(let k=0;k<TOTAL_CELLS;k++){
+    const target = dist[N] * (k/(TOTAL_CELLS-1));
+    while(idx < N && dist[idx+1] < target) idx++;
+    const span = (dist[idx+1]-dist[idx]) || 1;
+    const f = (target - dist[idx]) / span;
+    cells.push({ x: pts[idx].x + (pts[idx+1].x-pts[idx].x)*f, y: pts[idx].y + (pts[idx+1].y-pts[idx].y)*f });
+  }
+  return cells;
+}
 
 function getTableauPos(state){
   const n = Number(state.tableauPosition || 1);
   return Math.min(TOTAL_CELLS, Math.max(1, isFinite(n) ? n : 1));
 }
-function pawnSvg(){
-  return `<svg class="pawn" viewBox="0 0 24 24" aria-label="Segnalino" role="img">
-    <defs><radialGradient id="pg" cx="35%" cy="30%" r="65%"><stop offset="0%" stop-color="#f2d98a"/><stop offset="100%" stop-color="#a06a2a"/></radialGradient></defs>
-    <circle cx="12" cy="6.5" r="3.5" fill="url(#pg)" stroke="#7a5220" stroke-width=".6"/>
-    <path d="M9 10 C9 10 7.5 12 7 15 L5.5 20 L18.5 20 L17 15 C16.5 12 15 10 15 10 Z" fill="url(#pg)" stroke="#7a5220" stroke-width=".6"/>
+function tableauPawnGroup(cx, cy, scale){
+  return `<g transform="translate(${cx},${cy}) scale(${scale}) translate(-12,0)">
+    <circle cx="12" cy="6.5" r="3.5" fill="url(#pawnGrad)" stroke="#7a5220" stroke-width=".8"/>
+    <path d="M9 10 C9 10 7.5 12 7 15 L5.5 20 L18.5 20 L17 15 C16.5 12 15 10 15 10 Z" fill="url(#pawnGrad)" stroke="#7a5220" stroke-width=".8"/>
     <ellipse cx="12" cy="20.2" rx="7" ry="1.6" fill="#7a5220" opacity=".35"/>
-  </svg>`;
+  </g>`;
+}
+function tableauSvgMarkup(pos){
+  const cells = tableauArcPoints();
+  const a = TABLEAU_VIEW.arc;
+  let out = `<svg viewBox="0 0 ${TABLEAU_VIEW.w} ${TABLEAU_VIEW.h}" role="img" aria-label="Percorso di ${TOTAL_CELLS} caselle">
+    <defs>
+      <radialGradient id="pawnGrad" cx="35%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#f2d98a"/><stop offset="100%" stop-color="#a06a2a"/>
+      </radialGradient>
+    </defs>
+    <path d="M ${a.x0} ${a.y0} Q ${a.cx} ${a.cy} ${a.x1} ${a.y1}" fill="none" stroke="rgba(233,205,150,.5)" stroke-width="1.4" stroke-dasharray="1 8" stroke-linecap="round"/>`;
+  cells.forEach((p, idx) => {
+    const i = idx + 1;
+    const active = i === pos;
+    const visited = i < pos;
+    const start = i === 1;
+    const end = i === TOTAL_CELLS;
+    const w = active ? 46 : 38;
+    const h = active ? 62 : 52;
+    let fill = '#f6eedd';
+    let stroke = 'rgba(201,168,106,.85)';
+    let strokeW = active ? 1.7 : .9;
+    let numFill = '#8a7455';
+    if(visited){ fill = '#e6d7b4'; numFill = '#b3a17e'; }
+    if(start){ fill = '#f2ddae'; numFill = '#8a6a24'; }
+    if(end){ fill = '#eed9cd'; stroke = 'rgba(160,106,90,.9)'; numFill = '#8a5244'; }
+    if(active){ fill = '#fffaef'; stroke = '#e8c465'; numFill = '#8a6a24'; }
+    const rx = Math.max(3.5, w/12);
+    out += `
+    <g class="tableau-cell ${active?'active':''} ${start?'start':''} ${end?'end':''}">
+      <rect x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>
+      ${active ? '' : `<text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-family="Georgia,serif" font-size="${start||end?12:10.5}" fill="${numFill}">${i}</text>`}
+      ${active ? `<text x="${p.x}" y="${p.y-9}" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" fill="${numFill}" opacity=".8">${i}</text>${tableauPawnGroup(p.x, p.y+7, .62)}` : ''}
+    </g>`;
+  });
+  out += '</svg>';
+  return out;
 }
 function renderTableau(state, sess){
   const pathEl = document.getElementById('tableau-path');
   if(!pathEl) return;
   const pos = getTableauPos(state);
-  let html = '';
-  for(let i=1;i<=TOTAL_CELLS;i++){
-    const p = TABLEAU_POSITIONS[i] || [5 + i*2, 50];
-    const active = i === pos;
-    const start = i === 1;
-    const end = i === TOTAL_CELLS;
-    const classes = ['tableau-marker', start?'start':'', end?'end':'', active?'active':''].filter(Boolean).join(' ');
-    html += `<div class="${classes}" style="left:${p[0]}%;top:${p[1]}%;" ${active?'aria-current="true"':''} title="Casella ${i}">
-      <span class="marker-num">${i}</span>
-      ${active ? pawnSvg() : ''}
-    </div>`;
-  }
-  pathEl.innerHTML = html;
+  pathEl.innerHTML = tableauSvgMarkup(pos);
   const pill = document.getElementById('tableau-pos-pill');
   if(pill) pill.textContent = `Casella ${pos} / ${TOTAL_CELLS}`;
   const status = document.getElementById('tableau-status');
