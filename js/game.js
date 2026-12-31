@@ -777,7 +777,8 @@ function tableauSvgMarkup(pos){
       <radialGradient id="pawnGrad" cx="35%" cy="30%" r="65%">
         <stop offset="0%" stop-color="#f2d98a"/><stop offset="100%" stop-color="#a06a2a"/>
       </radialGradient>
-    </defs>`;
+    </defs>
+    <image href="assets/img/tableau.jpg" x="0" y="0" width="${TABLEAU_IMG.w}" height="${TABLEAU_IMG.h}" preserveAspectRatio="xMidYMid meet"/>`;
   for(let i=1;i<=TOTAL_CELLS;i++){
     const [x,y] = TABLEAU_STONES[i];
     const active = i === pos;
