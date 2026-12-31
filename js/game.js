@@ -24,7 +24,7 @@ function defaultState(code){
     selectedPlayerName: null, // master focus
     quartet: { playerName: null, cardIds: [], revealed: false, playerCardId: null },
     votes: {}, // playerName -> cardId
-    tableauPosition: 1,
+    tableauPosition: 0,
     updatedAt: Date.now()
   };
 }
@@ -755,14 +755,17 @@ const TOTAL_CELLS = 12;
 // Stone board: the tableau image (1344x756) with 12 numbered stones.
 // Coordinates are stone centers in image pixels.
 const TABLEAU_IMG = { w: 1344, h: 756 };
+// Pawn rest position at the START label, left of stone 1.
+const TABLEAU_START = [97, 356];
 const TABLEAU_STONES = {
   1:[203,338], 2:[335,402], 3:[400,518], 4:[542,542], 5:[618,440], 6:[650,310],
   7:[773,238], 8:[883,300], 9:[882,415], 10:[955,510], 11:[1085,473], 12:[1140,388]
 };
 
 function getTableauPos(state){
-  const n = Number(state.tableauPosition || 1);
-  return Math.min(TOTAL_CELLS, Math.max(1, isFinite(n) ? n : 1));
+  const n = Number(state.tableauPosition ?? 0);
+  if(!isFinite(n)) return 0;
+  return Math.min(TOTAL_CELLS, Math.max(0, Math.floor(n)));
 }
 function tableauPawnGroup(cx, cy, scale){
   return `<g transform="translate(${cx},${cy}) scale(${scale}) translate(-12,0)">
@@ -779,6 +782,11 @@ function tableauSvgMarkup(pos){
       </radialGradient>
     </defs>
     <image href="assets/img/tableau.jpg" x="0" y="0" width="${TABLEAU_IMG.w}" height="${TABLEAU_IMG.h}" preserveAspectRatio="xMidYMid meet"/>`;
+  if(pos === 0){
+    const [x,y] = TABLEAU_START;
+    out += `<circle cx="${x}" cy="${y}" r="70" fill="rgba(255,250,239,.08)" stroke="#e8c465" stroke-width="4"/>`;
+    out += tableauPawnGroup(x, y-14, 1.7);
+  }
   for(let i=1;i<=TOTAL_CELLS;i++){
     const [x,y] = TABLEAU_STONES[i];
     const active = i === pos;
@@ -800,9 +808,9 @@ function renderTableau(state, sess){
   const pos = getTableauPos(state);
   pathEl.innerHTML = tableauSvgMarkup(pos);
   const pill = document.getElementById('tableau-pos-pill');
-  if(pill) pill.textContent = `Casella ${pos} / ${TOTAL_CELLS}`;
+  if(pill) pill.textContent = pos === 0 ? 'Start' : `Casella ${pos} / ${TOTAL_CELLS}`;
   const status = document.getElementById('tableau-status');
-  if(status) status.innerHTML = `Posizione attuale: <strong>casella ${pos}</strong> di ${TOTAL_CELLS}.` + (pos >= TOTAL_CELLS ? ' <span style="color:#6e3b3b;">Traguardo raggiunto!</span>' : '');
+  if(status) status.innerHTML = pos === 0 ? 'Il gruppo è allo <strong>start</strong>: il master muove il segnalino di 1–4 caselle.' : `Posizione attuale: <strong>pietra ${pos}</strong> di ${TOTAL_CELLS}.` + (pos >= TOTAL_CELLS ? ' <span style="color:#6e3b3b;">Traguardo raggiunto!</span>' : '');
 
   const isMaster = sess && sess.role === 'master';
   const controls = document.getElementById('tableau-master-controls');
@@ -1004,7 +1012,7 @@ function applyAction(state, action){
       return true;
     }
     case 'tableauReset': {
-      state.tableauPosition = 1;
+      state.tableauPosition = 0;
       return true;
     }
     default:

@@ -24,7 +24,7 @@ Sincronizzazione multi-dispositivo tramite codice partita numerico a 6 cifre (st
 
 ## Tableau
 
-- Immagine `assets/img/tableau.jpg` (percorso a serpentina di 12 pietre numerate, fornita per il progetto), segnalino sulla pietra 1; il traguardo è la pietra 12
+- Immagine `assets/img/tableau.jpg` (percorso a serpentina di 12 pietre numerate, fornita per il progetto), segnalino allo start (accanto alla pietra 1); il traguardo è la pietra 12
 - Solo il master può muovere il segnalino di 1-4 caselle al termine di ogni round
 
 ## Immagini e diritti
