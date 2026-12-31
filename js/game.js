@@ -474,7 +474,7 @@ function renderPlayer(state, sess){
     const card = cardById(player.cardId);
     placeholder.classList.add('hidden');
     display.classList.remove('hidden');
-    display.innerHTML = card ? card.svg : '';
+    display.innerHTML = card ? card.browseSvg : '';
     drawBtn.disabled = true;
     drawBtn.textContent = 'Carta estratta';
     status.textContent = 'Estratta';
@@ -532,7 +532,7 @@ function renderPlayerVote(state, player){
     <div class="public-board-grid">
       ${cards.map(c => `
         <button class="vote-card ${votedFor===c.id?'selected':''}" data-vote="${c.id}" ${hasVoted?'disabled':''}>
-          <div class="vote-inner">${c.svg}</div>
+          <div class="vote-inner">${c.browseSvg}</div>
           <span class="vote-label">${escapeHtml(cardLabel(c))}</span>
         </button>
       `).join('')}
@@ -647,7 +647,7 @@ function renderMaster(state){
       const inQuartet = quartetIds.has(id);
       const disabled = !selectedPlayer || !selectedPlayer.cardId || quartet.revealed || (quartetIds.size >= 3 && !inQuartet);
       return `<button class="mini-card ${inQuartet?'selected':''} ${disabled && !inQuartet ?'disabled':''}" data-pick="${id}" ${disabled && !inQuartet ? 'disabled':''} title="${escapeHtml(cardLabel(c))}">
-        <div class="mini-inner">${c.svg}</div>
+        <div class="mini-inner">${c.browseSvg}</div>
         <span class="mini-name">${escapeHtml(cardLabel(c))}</span>
         ${inQuartet?'<span class="mini-tag">Nella quaterna</span>':''}
       </button>`;
@@ -696,7 +696,7 @@ function renderQuartet(state){
     if(cardId){
       const c = cardById(cardId);
       el.className = 'quartet-slot filled';
-      el.innerHTML = `${tag?`<span class="slot-tag">${escapeHtml(tag)}</span>`:''}${c ? c.svg : ''}`;
+      el.innerHTML = `${tag?`<span class="slot-tag">${escapeHtml(tag)}</span>`:''}${c ? c.browseSvg : ''}`;
     } else {
       el.className = 'quartet-slot';
       el.innerHTML = `<span class="slot-label">${escapeHtml(labelText)}</span>`;
@@ -725,7 +725,7 @@ function renderQuartet(state){
       return `<div class="vote-card" style="cursor:default;">
         <div class="vote-inner" style="position:relative;">
           ${isPlayerCard ? '<span class="slot-tag" style="position:absolute;top:8px;left:8px;z-index:2;">Carta giocatore</span>' : ''}
-          ${c?c.svg:''}
+          ${c?c.browseSvg:''}
         </div>
         <span class="vote-label">${escapeHtml(c?cardLabel(c):id)}</span>
         <span class="vote-count" id="mcount-${id}"></span>
