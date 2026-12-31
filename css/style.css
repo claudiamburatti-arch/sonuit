@@ -525,9 +525,11 @@ body::before{
   content:"";position:absolute;top:12px;left:12px;right:12px;bottom:12px;
   border:1px solid rgba(184,145,79,.22);pointer-events:none;
 }
-.tableau-arc-board{padding:30px 18px}
-.tableau-arc-wrap{max-width:980px;margin:0 auto;position:relative;z-index:1}
-.tableau-arc-wrap svg{width:100%;height:auto;display:block}
+.tableau-stone-board{padding:0;background:none;border:none;box-shadow:none;border-radius:12px;overflow:hidden}
+.tableau-stone-board::before{display:none}
+.tableau-stone-wrap{max-width:1040px;margin:0 auto;position:relative;z-index:1}
+.tableau-stone-wrap svg{width:100%;height:auto;display:block;filter:drop-shadow(0 14px 34px rgba(0,0,0,.28))}
+.tableau-stone-board .tableau-legend{padding:14px 20px 6px;color:var(--muted)}
 .tableau-legend{
   display:flex;gap:24px;flex-wrap:wrap;margin-top:20px;font-size:13px;color:rgba(236,226,205,.85);
   position:relative;z-index:1;

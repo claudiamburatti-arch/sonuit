@@ -751,30 +751,14 @@ function renderMasterVotes(state){
 }
 
 /* ---------- Tableau ---------- */
-const TOTAL_CELLS = 30;
-// Minimal SVG board: 30 numbered cards along a curved arc.
-const TABLEAU_VIEW = { w: 1040, h: 620, arc: { x0: 40, y0: 520, cx: 520, cy: -160, x1: 1000, y1: 520 } };
-
-function tableauArcPoints(){
-  const a = TABLEAU_VIEW.arc;
-  const bez = t => ({
-    x: (1-t)*(1-t)*a.x0 + 2*(1-t)*t*a.cx + t*t*a.x1,
-    y: (1-t)*(1-t)*a.y0 + 2*(1-t)*t*a.cy + t*t*a.y1
-  });
-  const N = 600, pts = [], dist = [0];
-  for(let i=0;i<=N;i++) pts.push(bez(i/N));
-  for(let i=1;i<=N;i++) dist[i] = dist[i-1] + Math.hypot(pts[i].x-pts[i-1].x, pts[i].y-pts[i-1].y);
-  const cells = [];
-  let idx = 0;
-  for(let k=0;k<TOTAL_CELLS;k++){
-    const target = dist[N] * (k/(TOTAL_CELLS-1));
-    while(idx < N && dist[idx+1] < target) idx++;
-    const span = (dist[idx+1]-dist[idx]) || 1;
-    const f = (target - dist[idx]) / span;
-    cells.push({ x: pts[idx].x + (pts[idx+1].x-pts[idx].x)*f, y: pts[idx].y + (pts[idx+1].y-pts[idx].y)*f });
-  }
-  return cells;
-}
+const TOTAL_CELLS = 12;
+// Stone board: the tableau image (1344x756) with 12 numbered stones.
+// Coordinates are stone centers in image pixels.
+const TABLEAU_IMG = { w: 1344, h: 756 };
+const TABLEAU_STONES = {
+  1:[203,338], 2:[335,402], 3:[400,518], 4:[542,542], 5:[618,440], 6:[650,310],
+  7:[773,238], 8:[883,300], 9:[882,415], 10:[955,510], 11:[1085,473], 12:[1140,388]
+};
 
 function getTableauPos(state){
   const n = Number(state.tableauPosition || 1);
@@ -788,39 +772,24 @@ function tableauPawnGroup(cx, cy, scale){
   </g>`;
 }
 function tableauSvgMarkup(pos){
-  const cells = tableauArcPoints();
-  const a = TABLEAU_VIEW.arc;
-  let out = `<svg viewBox="0 0 ${TABLEAU_VIEW.w} ${TABLEAU_VIEW.h}" role="img" aria-label="Percorso di ${TOTAL_CELLS} caselle">
+  let out = `<svg viewBox="0 0 ${TABLEAU_IMG.w} ${TABLEAU_IMG.h}" role="img" aria-label="Percorso di ${TOTAL_CELLS} pietre">
     <defs>
       <radialGradient id="pawnGrad" cx="35%" cy="30%" r="65%">
         <stop offset="0%" stop-color="#f2d98a"/><stop offset="100%" stop-color="#a06a2a"/>
       </radialGradient>
-    </defs>
-    <path d="M ${a.x0} ${a.y0} Q ${a.cx} ${a.cy} ${a.x1} ${a.y1}" fill="none" stroke="rgba(233,205,150,.5)" stroke-width="1.4" stroke-dasharray="1 8" stroke-linecap="round"/>`;
-  cells.forEach((p, idx) => {
-    const i = idx + 1;
+    </defs>`;
+  for(let i=1;i<=TOTAL_CELLS;i++){
+    const [x,y] = TABLEAU_STONES[i];
     const active = i === pos;
     const visited = i < pos;
-    const start = i === 1;
-    const end = i === TOTAL_CELLS;
-    const w = active ? 46 : 38;
-    const h = active ? 62 : 52;
-    let fill = '#f6eedd';
-    let stroke = 'rgba(201,168,106,.85)';
-    let strokeW = active ? 1.7 : .9;
-    let numFill = '#8a7455';
-    if(visited){ fill = '#e6d7b4'; numFill = '#b3a17e'; }
-    if(start){ fill = '#f2ddae'; numFill = '#8a6a24'; }
-    if(end){ fill = '#eed9cd'; stroke = 'rgba(160,106,90,.9)'; numFill = '#8a5244'; }
-    if(active){ fill = '#fffaef'; stroke = '#e8c465'; numFill = '#8a6a24'; }
-    const rx = Math.max(3.5, w/12);
-    out += `
-    <g class="tableau-cell ${active?'active':''} ${start?'start':''} ${end?'end':''}">
-      <rect x="${p.x-w/2}" y="${p.y-h/2}" width="${w}" height="${h}" rx="${rx}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeW}"/>
-      ${active ? '' : `<text x="${p.x}" y="${p.y+4}" text-anchor="middle" font-family="Georgia,serif" font-size="${start||end?12:10.5}" fill="${numFill}">${i}</text>`}
-      ${active ? `<text x="${p.x}" y="${p.y-9}" text-anchor="middle" font-family="Georgia,serif" font-size="9.5" fill="${numFill}" opacity=".8">${i}</text>${tableauPawnGroup(p.x, p.y+7, .62)}` : ''}
-    </g>`;
-  });
+    if(visited){
+      out += `<circle cx="${x}" cy="${y}" r="62" fill="rgba(232,196,101,.10)" stroke="rgba(232,196,101,.4)" stroke-width="2"/>`;
+    }
+    if(active){
+      out += `<circle cx="${x}" cy="${y}" r="70" fill="rgba(255,250,239,.08)" stroke="#e8c465" stroke-width="4"/>`;
+      out += tableauPawnGroup(x, y-14, 1.7);
+    }
+  }
   out += '</svg>';
   return out;
 }
