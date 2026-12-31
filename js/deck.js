@@ -1,9 +1,9 @@
 /**
- * Sonuit deck - 52 pictorial cards.
+ * Sònuit deck - 52 pictorial cards.
  * Cards carry only author and (when known) year; no titles or descriptions
  * that could influence players. Cards are horizontal: the deck browser
  * (browseSvg) shows only the artwork, while in-game cards (svg) show the
- * artwork alongside the Sonuit back (assets/img/dorso.jpg).
+ * artwork alongside the Sònuit back (assets/img/dorso.jpg).
  *
  * Cards c01-c26 and c35-c39 use images provided for the educational project.
  * Cards c27-c34 and c40-c52 are verified public domain / CC0 works; full credits
@@ -510,7 +510,7 @@ const SONUIT_CREDITS = {
 function photoCard(id, author, year, img){
   const a = id.replace(/[^a-z0-9]/gi,'');
   const credit = author ? (author + (year ? ', ' + year : '')) : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 105" role="img" aria-label="Carta Sonuit${credit ? ': ' + escapeXml(credit) : ''}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 105" role="img" aria-label="Carta Sònuit${credit ? ': ' + escapeXml(credit) : ''}">
   <defs>
     <clipPath id="${a}art"><rect x="6" y="6" width="76" height="78" rx="2"/></clipPath>
     <clipPath id="${a}back"><rect x="86" y="6" width="58" height="78" rx="2"/></clipPath>
@@ -543,7 +543,7 @@ function photoCard(id, author, year, img){
 function photoCardBrowse(id, author, year, img){
   const a = id.replace(/[^a-z0-9]/gi,'') + 'b';
   const credit = author ? (author + (year ? ', ' + year : '')) : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 105" role="img" aria-label="Carta Sonuit${credit ? ': ' + escapeXml(credit) : ''}">
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 150 105" role="img" aria-label="Carta Sònuit${credit ? ': ' + escapeXml(credit) : ''}">
   <defs>
     <clipPath id="${a}art"><rect x="6" y="6" width="138" height="78" rx="2"/></clipPath>
     <linearGradient id="${a}shade" x1="0" y1="0" x2="0" y2="1">

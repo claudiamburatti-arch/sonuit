@@ -1,6 +1,6 @@
-# Sonuit
+# Sònuit
 
-Sito statico del progetto **Sonuit** — gioco cooperativo di improvvisazione musicale basato su un mazzo di carte evocative.
+Sito statico del progetto **Sònuit** — gioco cooperativo di improvvisazione musicale basato su un mazzo di carte evocative.
 
 ## Pagine
 
