@@ -371,12 +371,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c31",
-    author: "Cy Twombly",
-    year: "1968",
-    title: "Cy Twombly, 1968",
+    author: "Piet Mondrian",
+    year: "1942–43",
+    title: "Piet Mondrian, 1942–43",
     image: "assets/cards/c31.jpg",
-    svg: photoCard("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg"),
-    browseSvg: photoCardBrowse("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg"),
+    svg: photoCard("c31", "Piet Mondrian", "1942–43", "assets/cards/c31.jpg"),
+    browseSvg: photoCardBrowse("c31", "Piet Mondrian", "1942–43", "assets/cards/c31.jpg"),
     full: photoCardFull("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg")
   },
   {
@@ -595,11 +595,11 @@ const SONUIT_CREDITS = {
   "c06": { work: "Il suonatore di liuto", source: "Hermitage, San Pietroburgo · Pubblico dominio", file: "File:Caravaggio_-_The_Lute_Player.jpg" },
   "c01": { work: "Pioggia, vapore e velocità – La Grande Ferrovia Occidentale", source: "National Gallery, Londra · Pubblico dominio", file: "https://www.artchive.com/artwork/rain-steam-and-speed-joseph-mallord-william-turner-1844/", source: "National Gallery, Londra · Pubblico dominio (immagine: Artchive)" },
   "c10": { work: "Nove draghi (detail del rotolo Jiulongtu)", source: "Museum of Fine Arts, Boston · Pubblico dominio", file: "File:Nine Dragons, detail, Song Dynasty.jpg" },
+  "c31": { work: "Broadway Boogie Woogie", source: "Museum of Modern Art, New York · Pubblico dominio", file: "File:Piet_Mondrian,_1942_-_Broadway_Boogie_Woogie.jpg" },
   // Cy Twombly works: source cytwombly.org (Cy Twombly Foundation). In copyright — educational use only.
   "c03": { work: "Untitled", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/untitled-1970/" },
   "c22": { work: "Untitled (Blooming, A Scattering of Blossoms & Other Things)", source: "WikiArt · © Cy Twombly Foundation", file: "https://www.wikiart.org/en/cy-twombly/untitled-blooming-a-scattering-of-blossoms-other-things-1" },
   "c26": { work: "Bleu II (Blue II)", source: "Centre Pompidou, Parigi · WikiArt · © Successió Miró", file: "https://www.wikiart.org/en/joan-miro/blue-ii" },
-  "c31": { work: "Synopsis of a Battle", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/synopsis-of-a-battle-1968/" },
   "c34": { work: "Wilder Shores of Love", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/wilder-shores-of-love-1985/" },
   "c40": { work: "Lepanto", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/lepanto-2001/" },
   "c47": { work: "Untitled (Camino Real)", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/untitled-camino-real-2011/" },
