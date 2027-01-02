@@ -501,14 +501,15 @@ body::before{
 @media(max-width:800px){.public-board-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .vote-card{
   border:2px solid transparent;background:none;padding:0;cursor:pointer;border-radius:10px;
-  transition:all var(--transition);text-align:left;
+  transition:border-color .12s ease, box-shadow .12s ease;text-align:left;
 }
 .vote-card .vote-inner{
   border-radius:8px;overflow:hidden;box-shadow:0 8px 22px rgba(30,24,18,.14);
   border:1px solid rgba(184,145,79,.25);
 }
 .vote-card:hover{transform:translateY(-4px)}
-.vote-card.selected{border-color:var(--gold);box-shadow:0 0 0 3px rgba(184,145,79,.2)}
+.vote-card.selected{border-color:var(--gold)}
+.vote-card.selected .vote-inner{outline:3px solid rgba(184,145,79,.45);outline-offset:-1px}
 .vote-card:disabled{cursor:default}
 .vote-card:disabled:hover{transform:none}
 .vote-card svg,.vote-card img{width:100%;height:auto;display:block}

@@ -25,6 +25,7 @@ function defaultState(code){
     quartet: { playerName: null, cardIds: [], revealed: false, playerCardId: null },
     votes: {}, // playerName -> cardId (confirmed)
     pendingVotes: {}, // playerName -> cardId (selection before confirm)
+    votesVisible: false, // master gate: results shown to players only when true
     tableauPosition: 0,
     updatedAt: Date.now()
   };
@@ -36,6 +37,7 @@ let _lastPublishedAt = 0;
 let _pollInFlight = false;
 let _lastRemoteSig = '';
 let _lastSendError = '';
+let _lastQuartetRevealed = false;
 const STATE_CACHE_PREFIX = 'sonuit_state_';
 const SEEN_ACTIONS_PREFIX = 'sonuit_seen_actions_';
 let _seenActionIds = new Set();
@@ -396,8 +398,19 @@ function render(){
     renderWaiting(state, sess);
     return;
   }
+  const wasRevealed = _lastQuartetRevealed;
+  const nowRevealed = !!(state.quartet && state.quartet.revealed);
   if(sess.role === 'player') renderPlayer(state, sess);
   if(sess.role === 'master') renderMaster(state);
+  if(nowRevealed && !wasRevealed){
+    _lastQuartetRevealed = true;
+    const target = document.getElementById(sess.role === 'master' ? 'master-public-board' : 'vote-panel');
+    if(target){
+      setTimeout(() => { target.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+    }
+  } else if(!nowRevealed){
+    _lastQuartetRevealed = false;
+  }
   const mcode = document.getElementById('master-room-code-inline');
   if(mcode) mcode.textContent = state.roomCode || sess.roomCode || '';
   renderTableau(state, sess);
@@ -562,8 +575,12 @@ function renderPlayerVote(state, player){
     playerSend({kind:'confirmVote', name: me.name});
   };
 
-  // Running tally visible to everyone after votes arrive
-  renderVoteResults(state, result, false);
+  // Results are shown to players only when the master decides to show them
+  if(state.votesVisible){
+    renderVoteResults(state, result, false);
+  } else {
+    result.innerHTML = `<p class="form-note" style="margin-top:20px;">Il master mostrerà i risultati della votazione a tutti.</p>`;
+  }
 }
 
 function renderVoteResults(state, container, isMaster){
@@ -761,6 +778,14 @@ function renderQuartet(state){
 function renderMasterVotes(state){
   const container = document.getElementById('master-vote-results');
   renderVoteResults(state, container, true);
+  const btn = document.getElementById('vote-visibility-btn');
+  if(btn){
+    const anyVotes = Object.keys(state.votes||{}).length > 0;
+    const visible = !!state.votesVisible;
+    btn.classList.toggle('hidden', !anyVotes);
+    btn.disabled = !anyVotes;
+    btn.textContent = visible ? 'Nascondi i risultati ai giocatori' : 'Mostra i risultati ai giocatori';
+  }
 }
 
 /* ---------- Tableau ---------- */
@@ -859,6 +884,14 @@ function drawMyCard(){
   playerSend({kind:'draw', name: sess.name});
 }
 
+function toggleVotesVisibility(){
+  const sess = getSession();
+  if(!sess || sess.role !== 'master') return;
+  const state = getState();
+  if(!state) return;
+  masterApply({kind: state.votesVisible ? 'hideVotes' : 'showVotes'});
+}
+
 function revealQuartet(){
   const sess = getSession();
   if(!sess || sess.role !== 'master') return;
@@ -902,6 +935,16 @@ async function masterApply(action){
 }
 
 async function playerSend(action){
+  // Optimistic local echo: apply immediately so the UI reacts instantly
+  // (selection highlight appears right away, before the server confirms).
+  const s = getState();
+  if(s && action && (action.kind === 'selectVote' || action.kind === 'confirmVote')){
+    const me = s.players && s.players.find(p=>p.name.toLowerCase()===String(action.name||'').toLowerCase());
+    if(me){
+      applyAction(s, action);
+      render();
+    }
+  }
   try{
     await sendAction(action);
   }catch(e){
@@ -961,6 +1004,15 @@ function applyAction(state, action){
       state.pendingVotes[p.name] = cardId;
       return true;
     }
+    case 'showVotes': {
+      if(!state.quartet || !state.quartet.revealed) return false;
+      state.votesVisible = true;
+      return true;
+    }
+    case 'hideVotes': {
+      state.votesVisible = false;
+      return true;
+    }
     case 'confirmVote': {
       const name = String(action.name||'').trim();
       const p = state.players.find(x=>x.name.toLowerCase()===name.toLowerCase());
@@ -981,6 +1033,7 @@ function applyAction(state, action){
         state.quartet = {playerName: name, cardIds: [], revealed:false, playerCardId:null};
         state.votes = {};
         state.pendingVotes = {};
+        state.votesVisible = false;
       }
       return true;
     }
@@ -1017,6 +1070,7 @@ function applyAction(state, action){
       q.playerCardId = player.cardId;
       state.votes = {};
       state.pendingVotes = {};
+      state.votesVisible = false;
       return true;
     }
     case 'clearQuartet': {
@@ -1024,6 +1078,7 @@ function applyAction(state, action){
       state.quartet = {playerName: sel, cardIds: [], revealed:false, playerCardId:null};
       state.votes = {};
       state.pendingVotes = {};
+      state.votesVisible = false;
       return true;
     }
     case 'newRound': {
@@ -1032,6 +1087,7 @@ function applyAction(state, action){
       state.quartet = {playerName: state.selectedPlayerName, cardIds: [], revealed:false, playerCardId:null};
       state.votes = {};
       state.pendingVotes = {};
+      state.votesVisible = false;
       state.currentRound = (state.currentRound || 1) + 1;
       return true;
     }
@@ -1076,6 +1132,8 @@ function bindRoom(){
   if(drawBtn) drawBtn.addEventListener('click', drawMyCard);
   const revealBtn = document.getElementById('reveal-quartet-btn');
   if(revealBtn) revealBtn.addEventListener('click', revealQuartet);
+  const voteVisBtn = document.getElementById('vote-visibility-btn');
+  if(voteVisBtn) voteVisBtn.addEventListener('click', toggleVotesVisibility);
   const clearBtn = document.getElementById('clear-quartet-btn');
   if(clearBtn) clearBtn.addEventListener('click', clearQuartetPicks);
   const newRoundBtn = document.getElementById('new-round-btn');
