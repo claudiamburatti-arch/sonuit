@@ -33,12 +33,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c03",
-    author: "Andy Goldsworthy",
-    year: "",
-    title: "Andy Goldsworthy",
+    author: "Cy Twombly",
+    year: "1957",
+    title: "Cy Twombly, 1957",
     image: "assets/cards/c03.jpg",
-    svg: photoCard("c03", "Andy Goldsworthy", "", "assets/cards/c03.jpg"),
-    browseSvg: photoCardBrowse("c03", "Andy Goldsworthy", "", "assets/cards/c03.jpg")
+    svg: photoCard("c03", "Cy Twombly", "1957", "assets/cards/c03.jpg"),
+    browseSvg: photoCardBrowse("c03", "Cy Twombly", "1957", "assets/cards/c03.jpg")
   },
   {
     id: "c04",
@@ -204,12 +204,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c22",
-    author: "",
-    year: "",
-    title: "",
+    author: "Cy Twombly",
+    year: "1960",
+    title: "Cy Twombly, 1960",
     image: "assets/cards/c22.jpg",
-    svg: photoCard("c22", "", "", "assets/cards/c22.jpg"),
-    browseSvg: photoCardBrowse("c22", "", "", "assets/cards/c22.jpg")
+    svg: photoCard("c22", "Cy Twombly", "1960", "assets/cards/c22.jpg"),
+    browseSvg: photoCardBrowse("c22", "Cy Twombly", "1960", "assets/cards/c22.jpg")
   },
   {
     id: "c23",
@@ -240,12 +240,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c26",
-    author: "",
-    year: "",
-    title: "",
+    author: "Cy Twombly",
+    year: "1961",
+    title: "Cy Twombly, 1961",
     image: "assets/cards/c26.jpg",
-    svg: photoCard("c26", "", "", "assets/cards/c26.jpg"),
-    browseSvg: photoCardBrowse("c26", "", "", "assets/cards/c26.jpg")
+    svg: photoCard("c26", "Cy Twombly", "1961", "assets/cards/c26.jpg"),
+    browseSvg: photoCardBrowse("c26", "Cy Twombly", "1961", "assets/cards/c26.jpg")
   },
   {
     id: "c27",
@@ -285,12 +285,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c31",
-    author: "George Inness",
-    year: "1893",
-    title: "George Inness, 1893",
+    author: "Cy Twombly",
+    year: "1968",
+    title: "Cy Twombly, 1968",
     image: "assets/cards/c31.jpg",
-    svg: photoCard("c31", "George Inness", "1893", "assets/cards/c31.jpg"),
-    browseSvg: photoCardBrowse("c31", "George Inness", "1893", "assets/cards/c31.jpg")
+    svg: photoCard("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg"),
+    browseSvg: photoCardBrowse("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg")
   },
   {
     id: "c32",
@@ -312,12 +312,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c34",
-    author: "Jean-Baptiste Camille Corot",
-    year: "c. 1866",
-    title: "Jean-Baptiste Camille Corot, c. 1866",
+    author: "Cy Twombly",
+    year: "1985",
+    title: "Cy Twombly, 1985",
     image: "assets/cards/c34.jpg",
-    svg: photoCard("c34", "Jean-Baptiste Camille Corot", "c. 1866", "assets/cards/c34.jpg"),
-    browseSvg: photoCardBrowse("c34", "Jean-Baptiste Camille Corot", "c. 1866", "assets/cards/c34.jpg")
+    svg: photoCard("c34", "Cy Twombly", "1985", "assets/cards/c34.jpg"),
+    browseSvg: photoCardBrowse("c34", "Cy Twombly", "1985", "assets/cards/c34.jpg")
   },
   {
     id: "c35",
@@ -366,12 +366,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c40",
-    author: "Caspar David Friedrich",
-    year: "1808–10",
-    title: "Caspar David Friedrich, 1808–10",
+    author: "Cy Twombly",
+    year: "2001",
+    title: "Cy Twombly, 2001",
     image: "assets/cards/c40.jpg",
-    svg: photoCard("c40", "Caspar David Friedrich", "1808–10", "assets/cards/c40.jpg"),
-    browseSvg: photoCardBrowse("c40", "Caspar David Friedrich", "1808–10", "assets/cards/c40.jpg")
+    svg: photoCard("c40", "Cy Twombly", "2001", "assets/cards/c40.jpg"),
+    browseSvg: photoCardBrowse("c40", "Cy Twombly", "2001", "assets/cards/c40.jpg")
   },
   {
     id: "c41",
@@ -429,12 +429,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c47",
-    author: "Claude Monet",
-    year: "1868–69",
-    title: "Claude Monet, 1868–69",
+    author: "Cy Twombly",
+    year: "2011",
+    title: "Cy Twombly, 2011",
     image: "assets/cards/c47.jpg",
-    svg: photoCard("c47", "Claude Monet", "1868–69", "assets/cards/c47.jpg"),
-    browseSvg: photoCardBrowse("c47", "Claude Monet", "1868–69", "assets/cards/c47.jpg")
+    svg: photoCard("c47", "Cy Twombly", "2011", "assets/cards/c47.jpg"),
+    browseSvg: photoCardBrowse("c47", "Cy Twombly", "2011", "assets/cards/c47.jpg")
   },
   {
     id: "c48",
@@ -484,27 +484,35 @@ const SONUIT_CARDS = [
 ];
 
 const SONUIT_CREDITS = {
+  // Cy Twombly works: source cytwombly.org (Cy Twombly Foundation). In copyright — educational use only.
+  "c03": { work: "Olympia", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/olympia-1957/" },
+  "c22": { work: "Herodiade", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/herodiade-1960/" },
+  "c26": { work: "Bay of Naples", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/bay-of-naples-1961/" },
+  "c31": { work: "Synopsis of a Battle", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/synopsis-of-a-battle-1968/" },
+  "c34": { work: "Wilder Shores of Love", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/wilder-shores-of-love-1985/" },
+  "c40": { work: "Lepanto", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/lepanto-2001/" },
+  "c47": { work: "Untitled (Camino Real)", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/untitled-camino-real-2011/" },
   "c27": { work: "Water Lilies", source: "Art Institute of Chicago · CC0", file: "File:Claude_Monet_-_Water_Lilies_-_Google_Art_Project.jpg" },
   "c28": { work: "Nocturne: Blue and Gold—Southampton Water", source: "Art Institute of Chicago · Pubblico dominio", file: "File:James_McNeill_Whistler_-_Nocturne-_Blue_and_Gold--Southampton_Water_-_Google_Art_Project.jpg" },
   "c29": { work: "Under the Wave off Kanagawa (La grande onda)", source: "The Metropolitan Museum of Art · Pubblico dominio", file: "File:Tsunami_by_hokusai_19th_century.jpg" },
   "c30": { work: "Flower Clouds", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Odilon_Redon_-_Flower_Clouds_-_Google_Art_Project.jpg" },
-  "c31": { work: "The Home of the Heron", source: "Art Institute of Chicago · Pubblico dominio", file: "File:George_Inness_-_The_Home_of_the_Heron_-_Google_Art_Project.jpg" },
+
   "c32": { work: "After the Hurricane, Bahamas", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Winslow_Homer_-_After_the_Hurricane,_Bahamas_-_Google_Art_Project.jpg" },
   "c33": { work: "Evening", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Signac_-_1960.850_-_Evening.jpg" },
-  "c34": { work: "Remembrance of Italy", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Corot_-_Remembrance_of_Italy,_c._1866,_1887.272.jpg" },
-  "c40": { work: "Il monaco sul mare (Der Mönch am Meer)", source: "Alte Nationalgalerie, Berlino · Pubblico dominio", file: "File:Caspar_David_Friedrich_-_Der_Mönch_am_Meer_-_Google_Art_Project.jpg" },
+
+
   "c41": { work: "Occhi chiusi (Closed Eyes)", source: "Musée d'Orsay, Parigi · Pubblico dominio", file: "File:Odilon_Redon_-_Closed_Eyes_-_Google_Art_Project.jpg" },
   "c42": { work: "Tempesta di neve: vapore presso l'imbocco di un porto", source: "Tate, Londra · Pubblico dominio", file: "File:Joseph_Mallord_William_Turner_-_Snow_Storm_-_Steam-Boat_off_a_Harbour's_Mouth_-_WGA23178.jpg" },
   "c43": { work: "La danza (II)", source: "Hermitage, San Pietroburgo · Pubblico dominio", file: "File:Henri_Matisse_-_Dance_II_(Hermitage_Museum).jpg" },
   "c44": { work: "Improvisation No. 30 (Cannons)", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Vasily_Kandinsky_-_Improvisation_No._30_(Cannons)_-_1931.511_-_Art_Institute_of_Chicago.jpg" },
   "c45": { work: "Ad Parnassum", source: "Kunstmuseum Bern · Pubblico dominio", file: "File:Ad_Parnassum,_Paul_Klee_(1932,_274).jpg" },
   "c46": { work: "Composizione con rosso, blu e giallo", source: "Pubblico dominio · Wikimedia Commons", file: "File:Piet_Mondriaan,_1930_-_Mondrian_Composition_II_in_Red,_Blue,_and_Yellow.jpg" },
-  "c47": { work: "La gazza (La Pie)", source: "Musée d'Orsay, Parigi · Pubblico dominio", file: "File:Claude_Monet_-_The_Magpie_-_Google_Art_Project.jpg" },
+
   "c48": { work: "Quadrato nero", source: "Galleria Tret'jakov, Mosca · Opera 1915 di pubblico dominio (foto: Wikimedia Commons, CC BY-SA 4.0)", file: "File:Black_Square_(Malevich,_1915,_GTG)_by_shakko_01.jpg" },
   "c49": { work: "Composizione in grigio e nero n. 1", source: "Musée d'Orsay, Parigi · Pubblico dominio", file: "File:Whistlers_Mother_high_res.jpg" },
   "c50": { work: "Il ciclope", source: "Kröller-Müller Museum · Pubblico dominio", file: "File:1914_Redon_Zyklop_anagoria.JPG" },
   "c51": { work: "La macchina che cinguetta (Die Zwitscher-Maschine)", source: "MoMA, New York · Pubblico dominio", file: "File:Die_Zwitscher-Maschine_(Twittering_Machine),_1922_-_Paul_Klee.jpg" },
-  "c52": { work: "The Ten Largest, n. 3 (Giovinezza)", source: "Stiftelsen Hilma af Klints Verk · Pubblico dominio", file: "File:Hilma_af_Klint_—_The_Ten_Largest_—_Number_3_Youth.jpg" },
+  "c52": { work: "The Ten Largest, n. 3 (Giovinezza)", source: "Stiftelsen Hilma af Klints Verk · Pubblico dominio", file: "File:Hilma_af_Klint_—_The_Ten_Largest_—_Number_3_Youth.jpg" }
 };
 
 function photoCard(id, author, year, img){
