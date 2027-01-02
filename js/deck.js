@@ -60,12 +60,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c06",
-    author: "Frank Wilbert Stokes",
-    year: "",
-    title: "Frank Wilbert Stokes",
+    author: "Caravaggio",
+    year: "c. 1595",
+    title: "Caravaggio, c. 1595",
     image: "assets/cards/c06.jpg",
-    svg: photoCard("c06", "Frank Wilbert Stokes", "", "assets/cards/c06.jpg"),
-    browseSvg: photoCardBrowse("c06", "Frank Wilbert Stokes", "", "assets/cards/c06.jpg")
+    svg: photoCard("c06", "Caravaggio", "c. 1595", "assets/cards/c06.jpg"),
+    browseSvg: photoCardBrowse("c06", "Caravaggio", "c. 1595", "assets/cards/c06.jpg")
   },
   {
     id: "c07",
@@ -375,12 +375,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c41",
-    author: "Odilon Redon",
-    year: "1890",
-    title: "Odilon Redon, 1890",
+    author: "Édouard Manet",
+    year: "1882",
+    title: "Édouard Manet, 1882",
     image: "assets/cards/c41.jpg",
-    svg: photoCard("c41", "Odilon Redon", "1890", "assets/cards/c41.jpg"),
-    browseSvg: photoCardBrowse("c41", "Odilon Redon", "1890", "assets/cards/c41.jpg")
+    svg: photoCard("c41", "Édouard Manet", "1882", "assets/cards/c41.jpg"),
+    browseSvg: photoCardBrowse("c41", "Édouard Manet", "1882", "assets/cards/c41.jpg")
   },
   {
     id: "c42",
@@ -484,6 +484,7 @@ const SONUIT_CARDS = [
 ];
 
 const SONUIT_CREDITS = {
+  "c06": { work: "Il suonatore di liuto", source: "Hermitage, San Pietroburgo · Pubblico dominio", file: "File:Caravaggio_-_The_Lute_Player.jpg" },
   // Cy Twombly works: source cytwombly.org (Cy Twombly Foundation). In copyright — educational use only.
   "c03": { work: "Untitled", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/untitled-1970/" },
   "c22": { work: "Untitled (Blooming, A Scattering of Blossoms & Other Things)", source: "WikiArt · © Cy Twombly Foundation", file: "https://www.wikiart.org/en/cy-twombly/untitled-blooming-a-scattering-of-blossoms-other-things-1" },
@@ -501,7 +502,7 @@ const SONUIT_CREDITS = {
   "c33": { work: "Evening", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Signac_-_1960.850_-_Evening.jpg" },
 
 
-  "c41": { work: "Occhi chiusi (Closed Eyes)", source: "Musée d'Orsay, Parigi · Pubblico dominio", file: "File:Odilon_Redon_-_Closed_Eyes_-_Google_Art_Project.jpg" },
+  "c41": { work: "Il bar delle Folies-Bergère", source: "Courtauld Gallery, Londra · Pubblico dominio", file: "File:Edouard_Manet,_A_Bar_at_the_Folies-Bergère.jpg" },
   "c42": { work: "Tempesta di neve: vapore presso l'imbocco di un porto", source: "Tate, Londra · Pubblico dominio", file: "File:Joseph_Mallord_William_Turner_-_Snow_Storm_-_Steam-Boat_off_a_Harbour's_Mouth_-_WGA23178.jpg" },
   "c43": { work: "La danza (II)", source: "Hermitage, San Pietroburgo · Pubblico dominio", file: "File:Henri_Matisse_-_Dance_II_(Hermitage_Museum).jpg" },
   "c44": { work: "Improvisation No. 30 (Cannons)", source: "Art Institute of Chicago · Pubblico dominio", file: "File:Vasily_Kandinsky_-_Improvisation_No._30_(Cannons)_-_1931.511_-_Art_Institute_of_Chicago.jpg" },
