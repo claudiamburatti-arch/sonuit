@@ -50,7 +50,6 @@
       <div class="inner">
         <div class="section-label">Crediti immagini</div>
         <h2>Le opere del mazzo</h2>
-        <p class="muted" style="max-width:680px;">I titoli delle opere compaiono solo qui, nei crediti, e mai sulle carte da gioco. Le carte 27–34 e 40–52 (escluse quelle in copyright) sono opere di pubblico dominio o CC0, tratte da collezioni aperte e da Wikimedia Commons. Le carte Twombly (3, 22, 31, 34, 40, 47 — fonte cytwombly.org/WikiArt) e la Miró (26 — Bleu II, 1961) sono protette da copyright e usate a scopo puramente didattico. Per le carte 1–26 e 35–39 fornite per il progetto, l'uso in classe non equivale a licenza d'uso.</p>
         <div id="credits-content"></div>
       </div>
     </section>
@@ -139,56 +138,21 @@
     function renderCredits(){
       const box = document.getElementById('credits-content');
       const num = c => '#' + c.id.slice(1);
-      const inCopyRows = cards.filter(c => SONUIT_CREDITS[c.id] && SONUIT_CREDITS[c.id].source.includes('©')).map(c => {
+      const rows = cards.map(c => {
         const cr = SONUIT_CREDITS[c.id];
-        const label = cr.file.startsWith('http') ? cr.file : ('https://commons.wikimedia.org/wiki/' + encodeURIComponent(cr.file).replace(/%3A/g, ':'));
-        const siteName = label.includes('wikiart') ? 'WikiArt' : (label.includes('cytwombly') ? 'cytwombly.org' : 'Wikimedia Commons');
+        const title = cr ? cr.work : '';
         return `<tr>
           <td class="credit-num">${num(c)}</td>
-          <td>${escapeHtml(c.author)}</td>
+          <td>${escapeHtml(c.author || 'Attribuzione non confermata')}</td>
+          <td>${title ? '<em>' + escapeHtml(title) + '</em>' : '—'}</td>
           <td>${escapeHtml(c.year || '—')}</td>
-          <td><em>${escapeHtml(cr.work)}</em></td>
-          <td><a href="${label}" target="_blank" rel="noopener noreferrer">${siteName}</a> · ${escapeHtml(cr.source.split('· ').pop())}</td>
-        </tr>`;
-      }).join('');
-      const pdRows = cards.filter(c => SONUIT_CREDITS[c.id] && !SONUIT_CREDITS[c.id].source.includes('©')).map(c => {
-        const cr = SONUIT_CREDITS[c.id];
-        const url = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(cr.file).replace(/%3A/g, ':');
-        return `<tr>
-          <td class="credit-num">${num(c)}</td>
-          <td>${escapeHtml(c.author)}</td>
-          <td>${escapeHtml(c.year || '—')}</td>
-          <td><em>${escapeHtml(cr.work)}</em></td>
-          <td>${escapeHtml(cr.source)} · <a href="${url}" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a></td>
         </tr>`;
       }).join('');
       box.innerHTML = `
-        <h3 class="credit-heading">Carte 1–26 e 35–39 · immagini fornite per il progetto</h3>
         <div class="table-wrap">
           <table class="credit-table">
-            <thead><tr><th>Carta</th><th>Autore</th><th>Anno</th><th>Nota</th></tr></thead>
-            <tbody>
-              ${cards.filter(c => !SONUIT_CREDITS[c.id]).map(c => `<tr>
-                <td class="credit-num">${num(c)}</td>
-                <td>${escapeHtml(c.author || 'Attribuzione non confermata')}</td>
-                <td>${escapeHtml(c.year || '—')}</td>
-                <td>${c.author ? 'Immagine fornita · diritti da verificare' : 'Immagine fornita · opera e autore da identificare'}</td>
-              </tr>`).join('')}
-            </tbody>
-          </table>
-        </div>
-        <h3 class="credit-heading">Opere in copyright · Cy Twombly e Joan Miró</h3>
-        <div class="table-wrap">
-          <table class="credit-table">
-            <thead><tr><th>Carta</th><th>Autore</th><th>Anno</th><th>Opera</th><th>Fonte e diritti</th></tr></thead>
-            <tbody>${inCopyRows}</tbody>
-          </table>
-        </div>
-        <h3 class="credit-heading">Carte 27–34 e 40–52 · pubblico dominio / CC0</h3>
-        <div class="table-wrap">
-          <table class="credit-table">
-            <thead><tr><th>Carta</th><th>Autore</th><th>Anno</th><th>Opera</th><th>Fonte e licenza</th></tr></thead>
-            <tbody>${pdRows}</tbody>
+            <thead><tr><th>Carta</th><th>Autore</th><th>Titolo</th><th>Anno</th></tr></thead>
+            <tbody>${rows}</tbody>
           </table>
         </div>
       `;
