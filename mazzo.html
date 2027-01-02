@@ -50,7 +50,7 @@
       <div class="inner">
         <div class="section-label">Crediti immagini</div>
         <h2>Le opere del mazzo</h2>
-        <p class="muted" style="max-width:680px;">I titoli delle opere compaiono solo qui, nei crediti, e mai sulle carte da gioco. Le carte 27–34 e 40–52 (escluse le Twombly) sono opere di pubblico dominio o CC0, tratte da collezioni aperte e da Wikimedia Commons. Le carte 3, 22, 26, 31, 34, 40 e 47 sono opere di Cy Twombly tratte da cytwombly.org: restano protette da copyright e sono usate a scopo puramente didattico. Per le carte 1–26 e 35–39 fornite per il progetto, l'uso in classe non equivale a licenza d'uso.</p>
+        <p class="muted" style="max-width:680px;">I titoli delle opere compaiono solo qui, nei crediti, e mai sulle carte da gioco. Le carte 27–34 e 40–52 (escluse quelle in copyright) sono opere di pubblico dominio o CC0, tratte da collezioni aperte e da Wikimedia Commons. Le carte Twombly (3, 22, 31, 34, 40, 47 — fonte cytwombly.org/WikiArt) e la Miró (26 — Bleu II, 1961) sono protette da copyright e usate a scopo puramente didattico. Per le carte 1–26 e 35–39 fornite per il progetto, l'uso in classe non equivale a licenza d'uso.</p>
         <div id="credits-content"></div>
       </div>
     </section>
@@ -83,7 +83,7 @@
       </div>
     </div>
   </footer>
-  <script src="js/deck.js?v=9"></script>
+  <script src="js/deck.js?v=10"></script>
   <script src="js/app.js"></script>
   <script>
     const grid = document.getElementById('deck-grid');
@@ -135,17 +135,19 @@
     function renderCredits(){
       const box = document.getElementById('credits-content');
       const num = c => '#' + c.id.slice(1);
-      const twomblyRows = cards.filter(c => SONUIT_CREDITS[c.id] && SONUIT_CREDITS[c.id].source.includes('Twombly')).map(c => {
+      const inCopyRows = cards.filter(c => SONUIT_CREDITS[c.id] && SONUIT_CREDITS[c.id].source.includes('©')).map(c => {
         const cr = SONUIT_CREDITS[c.id];
+        const label = cr.file.startsWith('http') ? cr.file : ('https://commons.wikimedia.org/wiki/' + encodeURIComponent(cr.file).replace(/%3A/g, ':'));
+        const siteName = label.includes('wikiart') ? 'WikiArt' : (label.includes('cytwombly') ? 'cytwombly.org' : 'Wikimedia Commons');
         return `<tr>
           <td class="credit-num">${num(c)}</td>
           <td>${escapeHtml(c.author)}</td>
           <td>${escapeHtml(c.year || '—')}</td>
           <td><em>${escapeHtml(cr.work)}</em></td>
-          <td><a href="${cr.file}" target="_blank" rel="noopener noreferrer">cytwombly.org</a> · ${escapeHtml(cr.source.split('· ')[1] || cr.source)}</td>
+          <td><a href="${label}" target="_blank" rel="noopener noreferrer">${siteName}</a> · ${escapeHtml(cr.source.split('· ').pop())}</td>
         </tr>`;
       }).join('');
-      const pdRows = cards.filter(c => SONUIT_CREDITS[c.id] && !SONUIT_CREDITS[c.id].source.includes('Twombly')).map(c => {
+      const pdRows = cards.filter(c => SONUIT_CREDITS[c.id] && !SONUIT_CREDITS[c.id].source.includes('©')).map(c => {
         const cr = SONUIT_CREDITS[c.id];
         const url = 'https://commons.wikimedia.org/wiki/' + encodeURIComponent(cr.file).replace(/%3A/g, ':');
         return `<tr>
@@ -171,11 +173,11 @@
             </tbody>
           </table>
         </div>
-        <h3 class="credit-heading">Cy Twombly · con il permesso della fonte</h3>
+        <h3 class="credit-heading">Opere in copyright · Cy Twombly e Joan Miró</h3>
         <div class="table-wrap">
           <table class="credit-table">
             <thead><tr><th>Carta</th><th>Autore</th><th>Anno</th><th>Opera</th><th>Fonte e diritti</th></tr></thead>
-            <tbody>${twomblyRows}</tbody>
+            <tbody>${inCopyRows}</tbody>
           </table>
         </div>
         <h3 class="credit-heading">Carte 27–34 e 40–52 · pubblico dominio / CC0</h3>

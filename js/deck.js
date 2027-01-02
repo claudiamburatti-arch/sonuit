@@ -34,11 +34,11 @@ const SONUIT_CARDS = [
   {
     id: "c03",
     author: "Cy Twombly",
-    year: "1957",
-    title: "Cy Twombly, 1957",
+    year: "1970",
+    title: "Cy Twombly, 1970",
     image: "assets/cards/c03.jpg",
-    svg: photoCard("c03", "Cy Twombly", "1957", "assets/cards/c03.jpg"),
-    browseSvg: photoCardBrowse("c03", "Cy Twombly", "1957", "assets/cards/c03.jpg")
+    svg: photoCard("c03", "Cy Twombly", "1970", "assets/cards/c03.jpg"),
+    browseSvg: photoCardBrowse("c03", "Cy Twombly", "1970", "assets/cards/c03.jpg")
   },
   {
     id: "c04",
@@ -205,11 +205,11 @@ const SONUIT_CARDS = [
   {
     id: "c22",
     author: "Cy Twombly",
-    year: "1960",
-    title: "Cy Twombly, 1960",
+    year: "2007",
+    title: "Cy Twombly, 2007",
     image: "assets/cards/c22.jpg",
-    svg: photoCard("c22", "Cy Twombly", "1960", "assets/cards/c22.jpg"),
-    browseSvg: photoCardBrowse("c22", "Cy Twombly", "1960", "assets/cards/c22.jpg")
+    svg: photoCard("c22", "Cy Twombly", "2007", "assets/cards/c22.jpg"),
+    browseSvg: photoCardBrowse("c22", "Cy Twombly", "2007", "assets/cards/c22.jpg")
   },
   {
     id: "c23",
@@ -240,12 +240,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c26",
-    author: "Cy Twombly",
+    author: "Joan Miró",
     year: "1961",
-    title: "Cy Twombly, 1961",
+    title: "Joan Miró, 1961",
     image: "assets/cards/c26.jpg",
-    svg: photoCard("c26", "Cy Twombly", "1961", "assets/cards/c26.jpg"),
-    browseSvg: photoCardBrowse("c26", "Cy Twombly", "1961", "assets/cards/c26.jpg")
+    svg: photoCard("c26", "Joan Miró", "1961", "assets/cards/c26.jpg"),
+    browseSvg: photoCardBrowse("c26", "Joan Miró", "1961", "assets/cards/c26.jpg")
   },
   {
     id: "c27",
@@ -485,9 +485,9 @@ const SONUIT_CARDS = [
 
 const SONUIT_CREDITS = {
   // Cy Twombly works: source cytwombly.org (Cy Twombly Foundation). In copyright — educational use only.
-  "c03": { work: "Olympia", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/olympia-1957/" },
-  "c22": { work: "Herodiade", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/herodiade-1960/" },
-  "c26": { work: "Bay of Naples", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/bay-of-naples-1961/" },
+  "c03": { work: "Untitled", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/untitled-1970/" },
+  "c22": { work: "Untitled (Blooming, A Scattering of Blossoms & Other Things)", source: "WikiArt · © Cy Twombly Foundation", file: "https://www.wikiart.org/en/cy-twombly/untitled-blooming-a-scattering-of-blossoms-other-things-1" },
+  "c26": { work: "Bleu II (Blue II)", source: "Centre Pompidou, Parigi · WikiArt · © Successió Miró", file: "https://www.wikiart.org/en/joan-miro/blue-ii" },
   "c31": { work: "Synopsis of a Battle", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/synopsis-of-a-battle-1968/" },
   "c34": { work: "Wilder Shores of Love", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/wilder-shores-of-love-1985/" },
   "c40": { work: "Lepanto", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/lepanto-2001/" },
