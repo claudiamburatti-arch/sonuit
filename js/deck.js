@@ -114,12 +114,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c12",
-    author: "",
+    author: "Frank Wilbert Stokes",
     year: "",
-    title: "",
+    title: "Frank Wilbert Stokes",
     image: "assets/cards/c12.jpg",
-    svg: photoCard("c12", "", "", "assets/cards/c12.jpg"),
-    browseSvg: photoCardBrowse("c12", "", "", "assets/cards/c12.jpg")
+    svg: photoCard("c12", "Frank Wilbert Stokes", "", "assets/cards/c12.jpg"),
+    browseSvg: photoCardBrowse("c12", "Frank Wilbert Stokes", "", "assets/cards/c12.jpg")
   },
   {
     id: "c13",
