@@ -23,7 +23,8 @@ function defaultState(code){
     currentRound: 1,
     selectedPlayerName: null, // master focus
     quartet: { playerName: null, cardIds: [], revealed: false, playerCardId: null },
-    votes: {}, // playerName -> cardId
+    votes: {}, // playerName -> cardId (confirmed)
+    pendingVotes: {}, // playerName -> cardId (selection before confirm)
     tableauPosition: 0,
     updatedAt: Date.now()
   };
@@ -413,7 +414,7 @@ function renderWaiting(state, sess){
   const gameStatePill = document.getElementById('game-state-pill');
   if(startErr) startErr.textContent = '';
 
-  countPill.textContent = `${state.players.length} / 6`;
+  countPill.textContent = String(state.players.length);
   if(state.players.length === 0){
     list.innerHTML = '<li class="muted small" style="padding:10px 0;">Nessun giocatore in attesa.</li>';
   } else {
@@ -434,17 +435,17 @@ function renderWaiting(state, sess){
   if(codeBox) codeBox.classList.toggle('hidden', !isMaster);
   if(codeEl) codeEl.textContent = state.roomCode || sess.roomCode || '';
   if(startBtn){
-    const canStart = state.players.length >= 2 && state.players.length <= 6;
+    const canStart = state.players.length >= 1;
     startBtn.disabled = !canStart;
-    startBtn.textContent = canStart ? 'Avvia il gioco' : `Avvia il gioco (minimo 2 giocatori)`;
+    startBtn.textContent = 'Avvia il gioco';
   }
 
   if(isMaster){
     desc.textContent = 'Condividi il codice partita con i giocatori. Quando siete pronti, avvia la partita.';
-    statusText.textContent = state.players.length < 2
-      ? 'Attendi almeno 2 giocatori per poter avviare il gioco.'
+    statusText.textContent = state.players.length === 0
+      ? 'I giocatori possono entrare usando il codice partita.'
       : `Ci sono ${state.players.length} giocatori in sala. Puoi avviare la partita.`;
-    gameStatePill.textContent = state.players.length < 2 ? 'In attesa' : 'Pronta';
+    gameStatePill.textContent = state.players.length === 0 ? 'In attesa' : 'Pronta';
   } else {
     desc.textContent = 'Sei in sala d\'attesa. Il master avvierà il gioco a breve.';
     statusText.textContent = 'Il master avvierà il gioco quando tutti i giocatori saranno entrati.';
@@ -521,23 +522,27 @@ function renderPlayerVote(state, player){
   }
 
   const hasVoted = !!state.votes[player.name];
-  pill.textContent = hasVoted ? 'Voto inviato' : 'Vota ora';
+  const pending = state.pendingVotes && state.pendingVotes[player.name];
+  pill.textContent = hasVoted ? 'Voto inviato' : (pending ? 'Conferma il voto' : 'Vota ora');
 
-  // Show quartet cards (shuffled visually? keep order stable but was composed; reveal in stored order which is fine)
+  // Show quartet cards (order stable as composed)
   const cards = q.cardIds.map(id => cardById(id)).filter(Boolean);
   const votedFor = state.votes[player.name];
+  const highlight = hasVoted ? votedFor : pending;
 
   area.innerHTML = `
-    <p class="small" style="margin-bottom:14px;color:#4a453f;">Scegli una carta tra queste quattro. Il tuo voto è visibile nel riepilogo dopo l'invio.</p>
+    <p class="small" style="margin-bottom:14px;color:#4a453f;">Scegli una carta tra queste quattro e premi Conferma. Puoi cambiare selezione finché non confermi.</p>
     <div class="public-board-grid">
       ${cards.map(c => `
-        <button class="vote-card ${votedFor===c.id?'selected':''}" data-vote="${c.id}" ${hasVoted?'disabled':''}>
+        <button class="vote-card ${highlight===c.id?'selected':''}" data-vote="${c.id}" ${hasVoted?'disabled':''}>
           <div class="vote-inner">${c.browseSvg}</div>
           <span class="vote-label">${escapeHtml(cardLabel(c))}</span>
         </button>
       `).join('')}
     </div>
-    ${hasVoted ? '<p class="form-note" style="margin-top:14px;">Hai votato. Attendi il risultato.</p>' : ''}
+    ${hasVoted
+      ? '<p class="form-note" style="margin-top:14px;">Hai votato. Attendi il risultato.</p>'
+      : `<div style="margin-top:16px;"><button class="btn btn-solid" id="confirm-vote-btn" type="button" ${pending?'':'disabled'}>Conferma</button>${pending?'':'<p class="form-note" style="margin-top:8px;">Seleziona prima una carta.</p>'}</div>`}
   `;
 
   area.querySelectorAll('[data-vote]').forEach(btn => {
@@ -545,11 +550,19 @@ function renderPlayerVote(state, player){
       const s = getState();
       const me = s && s.players.find(p=>p.name.toLowerCase()===player.name.toLowerCase());
       if(!me || (s.votes && s.votes[me.name])) return;
-      playerSend({kind:'vote', name: me.name, cardId: btn.getAttribute('data-vote')});
+      playerSend({kind:'selectVote', name: me.name, cardId: btn.getAttribute('data-vote')});
     };
   });
+  const confirmBtn = document.getElementById('confirm-vote-btn');
+  if(confirmBtn) confirmBtn.onclick = () => {
+    const s = getState();
+    const me = s && s.players.find(p=>p.name.toLowerCase()===player.name.toLowerCase());
+    if(!me || (s.votes && s.votes[me.name])) return;
+    if(!(s.pendingVotes && s.pendingVotes[me.name])) return;
+    playerSend({kind:'confirmVote', name: me.name});
+  };
 
-  // Show results if all base players who are in room have voted (and at least 2) or master revealed? we show running tally to everyone after vote
+  // Running tally visible to everyone after votes arrive
   renderVoteResults(state, result, false);
 }
 
@@ -607,7 +620,7 @@ function renderMaster(state){
   // players list
   const list = document.getElementById('players-list');
   const countPill = document.getElementById('players-count-pill');
-  countPill.textContent = `${state.players.length} / 6`;
+  countPill.textContent = String(state.players.length);
 
   if(state.players.length === 0){
     list.innerHTML = '<li class="muted small" style="padding:10px 0;">Nessun giocatore connesso.</li>';
@@ -906,13 +919,11 @@ function applyAction(state, action){
       if(!name || name.toLowerCase()==='claster') return false;
       const existing = state.players.find(p=>p.name.toLowerCase()===name.toLowerCase());
       if(existing) return false;
-      if(state.players.length >= 6) return false;
       state.players.push({name, cardId:null, joinedAt:Date.now()});
       return true;
     }
     case 'start': {
       if(state.phase === 'playing') return false;
-      if(state.players.length < 2 || state.players.length > 6) return false;
       state.phase = 'playing';
       return true;
     }
@@ -938,12 +949,38 @@ function applyAction(state, action){
       state.votes[p.name] = cardId;
       return true;
     }
+    case 'selectVote': {
+      const name = String(action.name||'').trim();
+      const cardId = String(action.cardId||'');
+      const p = state.players.find(x=>x.name.toLowerCase()===name.toLowerCase());
+      if(!p) return false;
+      const q = state.quartet;
+      if(!q || !q.revealed || !q.cardIds || !q.cardIds.includes(cardId)) return false;
+      if(state.votes[p.name]) return false;
+      if(!state.pendingVotes) state.pendingVotes = {};
+      state.pendingVotes[p.name] = cardId;
+      return true;
+    }
+    case 'confirmVote': {
+      const name = String(action.name||'').trim();
+      const p = state.players.find(x=>x.name.toLowerCase()===name.toLowerCase());
+      if(!p) return false;
+      if(state.votes[p.name]) return false;
+      if(!state.pendingVotes || !state.pendingVotes[p.name]) return false;
+      const q = state.quartet;
+      const cardId = state.pendingVotes[p.name];
+      if(!q || !q.revealed || !q.cardIds || !q.cardIds.includes(cardId)) return false;
+      state.votes[p.name] = cardId;
+      delete state.pendingVotes[p.name];
+      return true;
+    }
     case 'selectPlayer': {
       const name = String(action.name||'');
       state.selectedPlayerName = name;
       if(!state.quartet || state.quartet.playerName !== name){
         state.quartet = {playerName: name, cardIds: [], revealed:false, playerCardId:null};
         state.votes = {};
+        state.pendingVotes = {};
       }
       return true;
     }
@@ -979,12 +1016,14 @@ function applyAction(state, action){
       q.revealed = true;
       q.playerCardId = player.cardId;
       state.votes = {};
+      state.pendingVotes = {};
       return true;
     }
     case 'clearQuartet': {
       const sel = String(action.playerName||'');
       state.quartet = {playerName: sel, cardIds: [], revealed:false, playerCardId:null};
       state.votes = {};
+      state.pendingVotes = {};
       return true;
     }
     case 'newRound': {
@@ -992,6 +1031,7 @@ function applyAction(state, action){
       state.players.forEach(p=>{ p.cardId = null; });
       state.quartet = {playerName: state.selectedPlayerName, cardIds: [], revealed:false, playerCardId:null};
       state.votes = {};
+      state.pendingVotes = {};
       state.currentRound = (state.currentRound || 1) + 1;
       return true;
     }
@@ -1024,7 +1064,6 @@ function startGame(){
   const err = document.getElementById('start-game-error');
   if(err) err.textContent = '';
   const state = getState();
-  if(!state || state.players.length < 2){ if(err) err.textContent='Servono almeno 2 giocatori per avviare il gioco.'; return; }
   masterApply({kind:'start'});
 }
 

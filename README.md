@@ -14,7 +14,7 @@ Sito statico del progetto **Sonuit** — gioco cooperativo di improvvisazione mu
 Sincronizzazione multi-dispositivo tramite codice partita numerico a 6 cifre (stato condiviso su `textdb.online`, master autorità: i giocatori inviano azioni, il master applica e pubblica lo stato; la pagina del master deve restare aperta).
 
 - **Master**: username `Claster`, password `Claster`
-- **Giocatori base**: solo nome utente (minimo 2, massimo 6)
+- **Giocatori base**: solo nome utente
 - Ogni giocatore estrae una carta segreta (senza reimmissione nella partita)
 - Il master vede le carte estratte e le carte disponibili, compone la quaterna (carta giocatore + 3 carte dal mazzo) e la rivela
 - I giocatori votano una carta della quaterna; i risultati vengono mostrati a tutti
