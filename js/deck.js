@@ -15,12 +15,12 @@ const SONUIT_BACK = "assets/img/dorso.jpg";
 const SONUIT_CARDS = [
   {
     id: "c01",
-    author: "Frederic Edwin Church",
-    year: "1870",
-    title: "Frederic Edwin Church, 1870",
+    author: "J. M. W. Turner",
+    year: "1844",
+    title: "J. M. W. Turner, 1844",
     image: "assets/cards/c01.jpg",
-    svg: photoCard("c01", "Frederic Edwin Church", "1870", "assets/cards/c01.jpg"),
-    browseSvg: photoCardBrowse("c01", "Frederic Edwin Church", "1870", "assets/cards/c01.jpg")
+    svg: photoCard("c01", "J. M. W. Turner", "1844", "assets/cards/c01.jpg"),
+    browseSvg: photoCardBrowse("c01", "J. M. W. Turner", "1844", "assets/cards/c01.jpg")
   },
   {
     id: "c02",
@@ -485,6 +485,7 @@ const SONUIT_CARDS = [
 
 const SONUIT_CREDITS = {
   "c06": { work: "Il suonatore di liuto", source: "Hermitage, San Pietroburgo · Pubblico dominio", file: "File:Caravaggio_-_The_Lute_Player.jpg" },
+  "c01": { work: "Pioggia, vapore e velocità – La Grande Ferrovia Occidentale", source: "National Gallery, Londra · Pubblico dominio", file: "File:Rain_Steam_and_Speed_the_Great_Western_Railway.jpg" },
   // Cy Twombly works: source cytwombly.org (Cy Twombly Foundation). In copyright — educational use only.
   "c03": { work: "Untitled", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/untitled-1970/" },
   "c22": { work: "Untitled (Blooming, A Scattering of Blossoms & Other Things)", source: "WikiArt · © Cy Twombly Foundation", file: "https://www.wikiart.org/en/cy-twombly/untitled-blooming-a-scattering-of-blossoms-other-things-1" },
