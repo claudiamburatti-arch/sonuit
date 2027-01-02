@@ -11,6 +11,62 @@
  * only in the credits section of mazzo.html.
  */
 const SONUIT_BACK = "assets/img/dorso.jpg";
+// Real pixel dimensions of each card image (for uncropped framing in the deck modal).
+const CARD_IMG_DIMS = {
+  "c01": [720, 534],
+  "c02": [514, 720],
+  "c03": [720, 589],
+  "c04": [720, 598],
+  "c05": [720, 476],
+  "c06": [720, 558],
+  "c07": [720, 471],
+  "c08": [720, 481],
+  "c09": [720, 484],
+  "c10": [720, 362],
+  "c11": [720, 425],
+  "c12": [720, 567],
+  "c13": [557, 720],
+  "c14": [720, 546],
+  "c15": [720, 546],
+  "c16": [509, 720],
+  "c17": [720, 527],
+  "c18": [720, 720],
+  "c19": [521, 720],
+  "c20": [720, 433],
+  "c21": [720, 537],
+  "c22": [720, 325],
+  "c23": [720, 720],
+  "c24": [720, 435],
+  "c25": [720, 334],
+  "c26": [720, 553],
+  "c27": [720, 676],
+  "c28": [720, 476],
+  "c29": [720, 483],
+  "c30": [720, 596],
+  "c31": [720, 600],
+  "c32": [720, 505],
+  "c33": [720, 546],
+  "c34": [642, 720],
+  "c35": [463, 720],
+  "c36": [720, 634],
+  "c37": [720, 535],
+  "c38": [720, 529],
+  "c39": [720, 530],
+  "c40": [720, 507],
+  "c41": [720, 537],
+  "c42": [720, 539],
+  "c43": [720, 483],
+  "c44": [720, 719],
+  "c45": [720, 584],
+  "c46": [710, 720],
+  "c47": [538, 720],
+  "c48": [719, 720],
+  "c49": [720, 640],
+  "c50": [577, 720],
+  "c51": [530, 720],
+  "c52": [508, 720]
+};
+
 
 const SONUIT_CARDS = [
   {
@@ -20,7 +76,8 @@ const SONUIT_CARDS = [
     title: "J. M. W. Turner, 1844",
     image: "assets/cards/c01.jpg",
     svg: photoCard("c01", "J. M. W. Turner", "1844", "assets/cards/c01.jpg"),
-    browseSvg: photoCardBrowse("c01", "J. M. W. Turner", "1844", "assets/cards/c01.jpg")
+    browseSvg: photoCardBrowse("c01", "J. M. W. Turner", "1844", "assets/cards/c01.jpg"),
+    full: photoCardFull("c01", "J. M. W. Turner", "1844", "assets/cards/c01.jpg")
   },
   {
     id: "c02",
@@ -29,7 +86,8 @@ const SONUIT_CARDS = [
     title: "Albert Bierstadt",
     image: "assets/cards/c02.jpg",
     svg: photoCard("c02", "Albert Bierstadt", "", "assets/cards/c02.jpg"),
-    browseSvg: photoCardBrowse("c02", "Albert Bierstadt", "", "assets/cards/c02.jpg")
+    browseSvg: photoCardBrowse("c02", "Albert Bierstadt", "", "assets/cards/c02.jpg"),
+    full: photoCardFull("c02", "Albert Bierstadt", "", "assets/cards/c02.jpg")
   },
   {
     id: "c03",
@@ -38,7 +96,8 @@ const SONUIT_CARDS = [
     title: "Cy Twombly, 1970",
     image: "assets/cards/c03.jpg",
     svg: photoCard("c03", "Cy Twombly", "1970", "assets/cards/c03.jpg"),
-    browseSvg: photoCardBrowse("c03", "Cy Twombly", "1970", "assets/cards/c03.jpg")
+    browseSvg: photoCardBrowse("c03", "Cy Twombly", "1970", "assets/cards/c03.jpg"),
+    full: photoCardFull("c03", "Cy Twombly", "1970", "assets/cards/c03.jpg")
   },
   {
     id: "c04",
@@ -47,7 +106,8 @@ const SONUIT_CARDS = [
     title: "Cuno Amiet",
     image: "assets/cards/c04.jpg",
     svg: photoCard("c04", "Cuno Amiet", "", "assets/cards/c04.jpg"),
-    browseSvg: photoCardBrowse("c04", "Cuno Amiet", "", "assets/cards/c04.jpg")
+    browseSvg: photoCardBrowse("c04", "Cuno Amiet", "", "assets/cards/c04.jpg"),
+    full: photoCardFull("c04", "Cuno Amiet", "", "assets/cards/c04.jpg")
   },
   {
     id: "c05",
@@ -56,7 +116,8 @@ const SONUIT_CARDS = [
     title: "Frank Wilbert Stokes",
     image: "assets/cards/c05.jpg",
     svg: photoCard("c05", "Frank Wilbert Stokes", "", "assets/cards/c05.jpg"),
-    browseSvg: photoCardBrowse("c05", "Frank Wilbert Stokes", "", "assets/cards/c05.jpg")
+    browseSvg: photoCardBrowse("c05", "Frank Wilbert Stokes", "", "assets/cards/c05.jpg"),
+    full: photoCardFull("c05", "Frank Wilbert Stokes", "", "assets/cards/c05.jpg")
   },
   {
     id: "c06",
@@ -65,7 +126,8 @@ const SONUIT_CARDS = [
     title: "Caravaggio, c. 1595",
     image: "assets/cards/c06.jpg",
     svg: photoCard("c06", "Caravaggio", "c. 1595", "assets/cards/c06.jpg"),
-    browseSvg: photoCardBrowse("c06", "Caravaggio", "c. 1595", "assets/cards/c06.jpg")
+    browseSvg: photoCardBrowse("c06", "Caravaggio", "c. 1595", "assets/cards/c06.jpg"),
+    full: photoCardFull("c06", "Caravaggio", "c. 1595", "assets/cards/c06.jpg")
   },
   {
     id: "c07",
@@ -74,7 +136,8 @@ const SONUIT_CARDS = [
     title: "Frank Wilbert Stokes",
     image: "assets/cards/c07.jpg",
     svg: photoCard("c07", "Frank Wilbert Stokes", "", "assets/cards/c07.jpg"),
-    browseSvg: photoCardBrowse("c07", "Frank Wilbert Stokes", "", "assets/cards/c07.jpg")
+    browseSvg: photoCardBrowse("c07", "Frank Wilbert Stokes", "", "assets/cards/c07.jpg"),
+    full: photoCardFull("c07", "Frank Wilbert Stokes", "", "assets/cards/c07.jpg")
   },
   {
     id: "c08",
@@ -83,7 +146,8 @@ const SONUIT_CARDS = [
     title: "Frank Wilbert Stokes",
     image: "assets/cards/c08.jpg",
     svg: photoCard("c08", "Frank Wilbert Stokes", "", "assets/cards/c08.jpg"),
-    browseSvg: photoCardBrowse("c08", "Frank Wilbert Stokes", "", "assets/cards/c08.jpg")
+    browseSvg: photoCardBrowse("c08", "Frank Wilbert Stokes", "", "assets/cards/c08.jpg"),
+    full: photoCardFull("c08", "Frank Wilbert Stokes", "", "assets/cards/c08.jpg")
   },
   {
     id: "c09",
@@ -92,7 +156,8 @@ const SONUIT_CARDS = [
     title: "Frederic Edwin Church, 1865",
     image: "assets/cards/c09.jpg",
     svg: photoCard("c09", "Frederic Edwin Church", "1865", "assets/cards/c09.jpg"),
-    browseSvg: photoCardBrowse("c09", "Frederic Edwin Church", "1865", "assets/cards/c09.jpg")
+    browseSvg: photoCardBrowse("c09", "Frederic Edwin Church", "1865", "assets/cards/c09.jpg"),
+    full: photoCardFull("c09", "Frederic Edwin Church", "1865", "assets/cards/c09.jpg")
   },
   {
     id: "c10",
@@ -101,7 +166,8 @@ const SONUIT_CARDS = [
     title: "Chen Rong, 1244",
     image: "assets/cards/c10.jpg",
     svg: photoCard("c10", "Chen Rong", "1244", "assets/cards/c10.jpg"),
-    browseSvg: photoCardBrowse("c10", "Chen Rong", "1244", "assets/cards/c10.jpg")
+    browseSvg: photoCardBrowse("c10", "Chen Rong", "1244", "assets/cards/c10.jpg"),
+    full: photoCardFull("c10", "Chen Rong", "1244", "assets/cards/c10.jpg")
   },
   {
     id: "c11",
@@ -110,7 +176,8 @@ const SONUIT_CARDS = [
     title: "Frederic Edwin Church, 1865",
     image: "assets/cards/c11.jpg",
     svg: photoCard("c11", "Frederic Edwin Church", "1865", "assets/cards/c11.jpg"),
-    browseSvg: photoCardBrowse("c11", "Frederic Edwin Church", "1865", "assets/cards/c11.jpg")
+    browseSvg: photoCardBrowse("c11", "Frederic Edwin Church", "1865", "assets/cards/c11.jpg"),
+    full: photoCardFull("c11", "Frederic Edwin Church", "1865", "assets/cards/c11.jpg")
   },
   {
     id: "c12",
@@ -119,7 +186,8 @@ const SONUIT_CARDS = [
     title: "Frank Wilbert Stokes",
     image: "assets/cards/c12.jpg",
     svg: photoCard("c12", "Frank Wilbert Stokes", "", "assets/cards/c12.jpg"),
-    browseSvg: photoCardBrowse("c12", "Frank Wilbert Stokes", "", "assets/cards/c12.jpg")
+    browseSvg: photoCardBrowse("c12", "Frank Wilbert Stokes", "", "assets/cards/c12.jpg"),
+    full: photoCardFull("c12", "Frank Wilbert Stokes", "", "assets/cards/c12.jpg")
   },
   {
     id: "c13",
@@ -128,7 +196,8 @@ const SONUIT_CARDS = [
     title: "Harald Sohlberg, 1893",
     image: "assets/cards/c13.jpg",
     svg: photoCard("c13", "Harald Sohlberg", "1893", "assets/cards/c13.jpg"),
-    browseSvg: photoCardBrowse("c13", "Harald Sohlberg", "1893", "assets/cards/c13.jpg")
+    browseSvg: photoCardBrowse("c13", "Harald Sohlberg", "1893", "assets/cards/c13.jpg"),
+    full: photoCardFull("c13", "Harald Sohlberg", "1893", "assets/cards/c13.jpg")
   },
   {
     id: "c14",
@@ -137,7 +206,8 @@ const SONUIT_CARDS = [
     title: "John William Beatty",
     image: "assets/cards/c14.jpg",
     svg: photoCard("c14", "John William Beatty", "", "assets/cards/c14.jpg"),
-    browseSvg: photoCardBrowse("c14", "John William Beatty", "", "assets/cards/c14.jpg")
+    browseSvg: photoCardBrowse("c14", "John William Beatty", "", "assets/cards/c14.jpg"),
+    full: photoCardFull("c14", "John William Beatty", "", "assets/cards/c14.jpg")
   },
   {
     id: "c15",
@@ -146,7 +216,8 @@ const SONUIT_CARDS = [
     title: "James Dickson Innes, 1913",
     image: "assets/cards/c15.jpg",
     svg: photoCard("c15", "James Dickson Innes", "1913", "assets/cards/c15.jpg"),
-    browseSvg: photoCardBrowse("c15", "James Dickson Innes", "1913", "assets/cards/c15.jpg")
+    browseSvg: photoCardBrowse("c15", "James Dickson Innes", "1913", "assets/cards/c15.jpg"),
+    full: photoCardFull("c15", "James Dickson Innes", "1913", "assets/cards/c15.jpg")
   },
   {
     id: "c16",
@@ -155,7 +226,8 @@ const SONUIT_CARDS = [
     title: "Joseph P. Knight",
     image: "assets/cards/c16.jpg",
     svg: photoCard("c16", "Joseph P. Knight", "", "assets/cards/c16.jpg"),
-    browseSvg: photoCardBrowse("c16", "Joseph P. Knight", "", "assets/cards/c16.jpg")
+    browseSvg: photoCardBrowse("c16", "Joseph P. Knight", "", "assets/cards/c16.jpg"),
+    full: photoCardFull("c16", "Joseph P. Knight", "", "assets/cards/c16.jpg")
   },
   {
     id: "c17",
@@ -164,7 +236,8 @@ const SONUIT_CARDS = [
     title: "Arkhip Kuindzhi, 1898–1908",
     image: "assets/cards/c17.jpg",
     svg: photoCard("c17", "Arkhip Kuindzhi", "1898–1908", "assets/cards/c17.jpg"),
-    browseSvg: photoCardBrowse("c17", "Arkhip Kuindzhi", "1898–1908", "assets/cards/c17.jpg")
+    browseSvg: photoCardBrowse("c17", "Arkhip Kuindzhi", "1898–1908", "assets/cards/c17.jpg"),
+    full: photoCardFull("c17", "Arkhip Kuindzhi", "1898–1908", "assets/cards/c17.jpg")
   },
   {
     id: "c18",
@@ -173,7 +246,8 @@ const SONUIT_CARDS = [
     title: "Mary Newcomb",
     image: "assets/cards/c18.jpg",
     svg: photoCard("c18", "Mary Newcomb", "", "assets/cards/c18.jpg"),
-    browseSvg: photoCardBrowse("c18", "Mary Newcomb", "", "assets/cards/c18.jpg")
+    browseSvg: photoCardBrowse("c18", "Mary Newcomb", "", "assets/cards/c18.jpg"),
+    full: photoCardFull("c18", "Mary Newcomb", "", "assets/cards/c18.jpg")
   },
   {
     id: "c19",
@@ -182,7 +256,8 @@ const SONUIT_CARDS = [
     title: "Per Tellander",
     image: "assets/cards/c19.jpg",
     svg: photoCard("c19", "Per Tellander", "", "assets/cards/c19.jpg"),
-    browseSvg: photoCardBrowse("c19", "Per Tellander", "", "assets/cards/c19.jpg")
+    browseSvg: photoCardBrowse("c19", "Per Tellander", "", "assets/cards/c19.jpg"),
+    full: photoCardFull("c19", "Per Tellander", "", "assets/cards/c19.jpg")
   },
   {
     id: "c20",
@@ -191,7 +266,8 @@ const SONUIT_CARDS = [
     title: "Frederic Edwin Church, 1865",
     image: "assets/cards/c20.jpg",
     svg: photoCard("c20", "Frederic Edwin Church", "1865", "assets/cards/c20.jpg"),
-    browseSvg: photoCardBrowse("c20", "Frederic Edwin Church", "1865", "assets/cards/c20.jpg")
+    browseSvg: photoCardBrowse("c20", "Frederic Edwin Church", "1865", "assets/cards/c20.jpg"),
+    full: photoCardFull("c20", "Frederic Edwin Church", "1865", "assets/cards/c20.jpg")
   },
   {
     id: "c21",
@@ -200,7 +276,8 @@ const SONUIT_CARDS = [
     title: "J. M. W. Turner, c. 1840",
     image: "assets/cards/c21.jpg",
     svg: photoCard("c21", "J. M. W. Turner", "c. 1840", "assets/cards/c21.jpg"),
-    browseSvg: photoCardBrowse("c21", "J. M. W. Turner", "c. 1840", "assets/cards/c21.jpg")
+    browseSvg: photoCardBrowse("c21", "J. M. W. Turner", "c. 1840", "assets/cards/c21.jpg"),
+    full: photoCardFull("c21", "J. M. W. Turner", "c. 1840", "assets/cards/c21.jpg")
   },
   {
     id: "c22",
@@ -209,7 +286,8 @@ const SONUIT_CARDS = [
     title: "Cy Twombly, 2007",
     image: "assets/cards/c22.jpg",
     svg: photoCard("c22", "Cy Twombly", "2007", "assets/cards/c22.jpg"),
-    browseSvg: photoCardBrowse("c22", "Cy Twombly", "2007", "assets/cards/c22.jpg")
+    browseSvg: photoCardBrowse("c22", "Cy Twombly", "2007", "assets/cards/c22.jpg"),
+    full: photoCardFull("c22", "Cy Twombly", "2007", "assets/cards/c22.jpg")
   },
   {
     id: "c23",
@@ -218,7 +296,8 @@ const SONUIT_CARDS = [
     title: "Frank Wilbert Stokes",
     image: "assets/cards/c23.jpg",
     svg: photoCard("c23", "Frank Wilbert Stokes", "", "assets/cards/c23.jpg"),
-    browseSvg: photoCardBrowse("c23", "Frank Wilbert Stokes", "", "assets/cards/c23.jpg")
+    browseSvg: photoCardBrowse("c23", "Frank Wilbert Stokes", "", "assets/cards/c23.jpg"),
+    full: photoCardFull("c23", "Frank Wilbert Stokes", "", "assets/cards/c23.jpg")
   },
   {
     id: "c24",
@@ -227,7 +306,8 @@ const SONUIT_CARDS = [
     title: "Frederic Edwin Church",
     image: "assets/cards/c24.jpg",
     svg: photoCard("c24", "Frederic Edwin Church", "", "assets/cards/c24.jpg"),
-    browseSvg: photoCardBrowse("c24", "Frederic Edwin Church", "", "assets/cards/c24.jpg")
+    browseSvg: photoCardBrowse("c24", "Frederic Edwin Church", "", "assets/cards/c24.jpg"),
+    full: photoCardFull("c24", "Frederic Edwin Church", "", "assets/cards/c24.jpg")
   },
   {
     id: "c25",
@@ -236,7 +316,8 @@ const SONUIT_CARDS = [
     title: "Frederic Edwin Church, 1857",
     image: "assets/cards/c25.jpg",
     svg: photoCard("c25", "Frederic Edwin Church", "1857", "assets/cards/c25.jpg"),
-    browseSvg: photoCardBrowse("c25", "Frederic Edwin Church", "1857", "assets/cards/c25.jpg")
+    browseSvg: photoCardBrowse("c25", "Frederic Edwin Church", "1857", "assets/cards/c25.jpg"),
+    full: photoCardFull("c25", "Frederic Edwin Church", "1857", "assets/cards/c25.jpg")
   },
   {
     id: "c26",
@@ -245,7 +326,8 @@ const SONUIT_CARDS = [
     title: "Joan Miró, 1961",
     image: "assets/cards/c26.jpg",
     svg: photoCard("c26", "Joan Miró", "1961", "assets/cards/c26.jpg"),
-    browseSvg: photoCardBrowse("c26", "Joan Miró", "1961", "assets/cards/c26.jpg")
+    browseSvg: photoCardBrowse("c26", "Joan Miró", "1961", "assets/cards/c26.jpg"),
+    full: photoCardFull("c26", "Joan Miró", "1961", "assets/cards/c26.jpg")
   },
   {
     id: "c27",
@@ -254,7 +336,8 @@ const SONUIT_CARDS = [
     title: "Claude Monet, 1906",
     image: "assets/cards/c27.jpg",
     svg: photoCard("c27", "Claude Monet", "1906", "assets/cards/c27.jpg"),
-    browseSvg: photoCardBrowse("c27", "Claude Monet", "1906", "assets/cards/c27.jpg")
+    browseSvg: photoCardBrowse("c27", "Claude Monet", "1906", "assets/cards/c27.jpg"),
+    full: photoCardFull("c27", "Claude Monet", "1906", "assets/cards/c27.jpg")
   },
   {
     id: "c28",
@@ -263,7 +346,8 @@ const SONUIT_CARDS = [
     title: "James McNeill Whistler, 1872",
     image: "assets/cards/c28.jpg",
     svg: photoCard("c28", "James McNeill Whistler", "1872", "assets/cards/c28.jpg"),
-    browseSvg: photoCardBrowse("c28", "James McNeill Whistler", "1872", "assets/cards/c28.jpg")
+    browseSvg: photoCardBrowse("c28", "James McNeill Whistler", "1872", "assets/cards/c28.jpg"),
+    full: photoCardFull("c28", "James McNeill Whistler", "1872", "assets/cards/c28.jpg")
   },
   {
     id: "c29",
@@ -272,7 +356,8 @@ const SONUIT_CARDS = [
     title: "Katsushika Hokusai, c. 1830–33",
     image: "assets/cards/c29.jpg",
     svg: photoCard("c29", "Katsushika Hokusai", "c. 1830–33", "assets/cards/c29.jpg"),
-    browseSvg: photoCardBrowse("c29", "Katsushika Hokusai", "c. 1830–33", "assets/cards/c29.jpg")
+    browseSvg: photoCardBrowse("c29", "Katsushika Hokusai", "c. 1830–33", "assets/cards/c29.jpg"),
+    full: photoCardFull("c29", "Katsushika Hokusai", "c. 1830–33", "assets/cards/c29.jpg")
   },
   {
     id: "c30",
@@ -281,7 +366,8 @@ const SONUIT_CARDS = [
     title: "Odilon Redon, c. 1903",
     image: "assets/cards/c30.jpg",
     svg: photoCard("c30", "Odilon Redon", "c. 1903", "assets/cards/c30.jpg"),
-    browseSvg: photoCardBrowse("c30", "Odilon Redon", "c. 1903", "assets/cards/c30.jpg")
+    browseSvg: photoCardBrowse("c30", "Odilon Redon", "c. 1903", "assets/cards/c30.jpg"),
+    full: photoCardFull("c30", "Odilon Redon", "c. 1903", "assets/cards/c30.jpg")
   },
   {
     id: "c31",
@@ -290,7 +376,8 @@ const SONUIT_CARDS = [
     title: "Cy Twombly, 1968",
     image: "assets/cards/c31.jpg",
     svg: photoCard("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg"),
-    browseSvg: photoCardBrowse("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg")
+    browseSvg: photoCardBrowse("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg"),
+    full: photoCardFull("c31", "Cy Twombly", "1968", "assets/cards/c31.jpg")
   },
   {
     id: "c32",
@@ -299,7 +386,8 @@ const SONUIT_CARDS = [
     title: "Winslow Homer, 1899",
     image: "assets/cards/c32.jpg",
     svg: photoCard("c32", "Winslow Homer", "1899", "assets/cards/c32.jpg"),
-    browseSvg: photoCardBrowse("c32", "Winslow Homer", "1899", "assets/cards/c32.jpg")
+    browseSvg: photoCardBrowse("c32", "Winslow Homer", "1899", "assets/cards/c32.jpg"),
+    full: photoCardFull("c32", "Winslow Homer", "1899", "assets/cards/c32.jpg")
   },
   {
     id: "c33",
@@ -308,7 +396,8 @@ const SONUIT_CARDS = [
     title: "Paul Signac, 1898",
     image: "assets/cards/c33.jpg",
     svg: photoCard("c33", "Paul Signac", "1898", "assets/cards/c33.jpg"),
-    browseSvg: photoCardBrowse("c33", "Paul Signac", "1898", "assets/cards/c33.jpg")
+    browseSvg: photoCardBrowse("c33", "Paul Signac", "1898", "assets/cards/c33.jpg"),
+    full: photoCardFull("c33", "Paul Signac", "1898", "assets/cards/c33.jpg")
   },
   {
     id: "c34",
@@ -317,7 +406,8 @@ const SONUIT_CARDS = [
     title: "Cy Twombly, 1985",
     image: "assets/cards/c34.jpg",
     svg: photoCard("c34", "Cy Twombly", "1985", "assets/cards/c34.jpg"),
-    browseSvg: photoCardBrowse("c34", "Cy Twombly", "1985", "assets/cards/c34.jpg")
+    browseSvg: photoCardBrowse("c34", "Cy Twombly", "1985", "assets/cards/c34.jpg"),
+    full: photoCardFull("c34", "Cy Twombly", "1985", "assets/cards/c34.jpg")
   },
   {
     id: "c35",
@@ -326,7 +416,8 @@ const SONUIT_CARDS = [
     title: "Hermann Hendrich",
     image: "assets/cards/c35.jpg",
     svg: photoCard("c35", "Hermann Hendrich", "", "assets/cards/c35.jpg"),
-    browseSvg: photoCardBrowse("c35", "Hermann Hendrich", "", "assets/cards/c35.jpg")
+    browseSvg: photoCardBrowse("c35", "Hermann Hendrich", "", "assets/cards/c35.jpg"),
+    full: photoCardFull("c35", "Hermann Hendrich", "", "assets/cards/c35.jpg")
   },
   {
     id: "c36",
@@ -335,7 +426,8 @@ const SONUIT_CARDS = [
     title: "Harald Sohlberg, 1914",
     image: "assets/cards/c36.jpg",
     svg: photoCard("c36", "Harald Sohlberg", "1914", "assets/cards/c36.jpg"),
-    browseSvg: photoCardBrowse("c36", "Harald Sohlberg", "1914", "assets/cards/c36.jpg")
+    browseSvg: photoCardBrowse("c36", "Harald Sohlberg", "1914", "assets/cards/c36.jpg"),
+    full: photoCardFull("c36", "Harald Sohlberg", "1914", "assets/cards/c36.jpg")
   },
   {
     id: "c37",
@@ -344,7 +436,8 @@ const SONUIT_CARDS = [
     title: "Wassily Kandinsky",
     image: "assets/cards/c37.jpg",
     svg: photoCard("c37", "Wassily Kandinsky", "", "assets/cards/c37.jpg"),
-    browseSvg: photoCardBrowse("c37", "Wassily Kandinsky", "", "assets/cards/c37.jpg")
+    browseSvg: photoCardBrowse("c37", "Wassily Kandinsky", "", "assets/cards/c37.jpg"),
+    full: photoCardFull("c37", "Wassily Kandinsky", "", "assets/cards/c37.jpg")
   },
   {
     id: "c38",
@@ -353,7 +446,8 @@ const SONUIT_CARDS = [
     title: "John William Beatty, 1928",
     image: "assets/cards/c38.jpg",
     svg: photoCard("c38", "John William Beatty", "1928", "assets/cards/c38.jpg"),
-    browseSvg: photoCardBrowse("c38", "John William Beatty", "1928", "assets/cards/c38.jpg")
+    browseSvg: photoCardBrowse("c38", "John William Beatty", "1928", "assets/cards/c38.jpg"),
+    full: photoCardFull("c38", "John William Beatty", "1928", "assets/cards/c38.jpg")
   },
   {
     id: "c39",
@@ -362,7 +456,8 @@ const SONUIT_CARDS = [
     title: "Karl Nordström",
     image: "assets/cards/c39.jpg",
     svg: photoCard("c39", "Karl Nordström", "", "assets/cards/c39.jpg"),
-    browseSvg: photoCardBrowse("c39", "Karl Nordström", "", "assets/cards/c39.jpg")
+    browseSvg: photoCardBrowse("c39", "Karl Nordström", "", "assets/cards/c39.jpg"),
+    full: photoCardFull("c39", "Karl Nordström", "", "assets/cards/c39.jpg")
   },
   {
     id: "c40",
@@ -371,7 +466,8 @@ const SONUIT_CARDS = [
     title: "Cy Twombly, 2001",
     image: "assets/cards/c40.jpg",
     svg: photoCard("c40", "Cy Twombly", "2001", "assets/cards/c40.jpg"),
-    browseSvg: photoCardBrowse("c40", "Cy Twombly", "2001", "assets/cards/c40.jpg")
+    browseSvg: photoCardBrowse("c40", "Cy Twombly", "2001", "assets/cards/c40.jpg"),
+    full: photoCardFull("c40", "Cy Twombly", "2001", "assets/cards/c40.jpg")
   },
   {
     id: "c41",
@@ -380,7 +476,8 @@ const SONUIT_CARDS = [
     title: "Édouard Manet, 1882",
     image: "assets/cards/c41.jpg",
     svg: photoCard("c41", "Édouard Manet", "1882", "assets/cards/c41.jpg"),
-    browseSvg: photoCardBrowse("c41", "Édouard Manet", "1882", "assets/cards/c41.jpg")
+    browseSvg: photoCardBrowse("c41", "Édouard Manet", "1882", "assets/cards/c41.jpg"),
+    full: photoCardFull("c41", "Édouard Manet", "1882", "assets/cards/c41.jpg")
   },
   {
     id: "c42",
@@ -389,7 +486,8 @@ const SONUIT_CARDS = [
     title: "J. M. W. Turner, 1842",
     image: "assets/cards/c42.jpg",
     svg: photoCard("c42", "J. M. W. Turner", "1842", "assets/cards/c42.jpg"),
-    browseSvg: photoCardBrowse("c42", "J. M. W. Turner", "1842", "assets/cards/c42.jpg")
+    browseSvg: photoCardBrowse("c42", "J. M. W. Turner", "1842", "assets/cards/c42.jpg"),
+    full: photoCardFull("c42", "J. M. W. Turner", "1842", "assets/cards/c42.jpg")
   },
   {
     id: "c43",
@@ -398,7 +496,8 @@ const SONUIT_CARDS = [
     title: "Henri Matisse, 1910",
     image: "assets/cards/c43.jpg",
     svg: photoCard("c43", "Henri Matisse", "1910", "assets/cards/c43.jpg"),
-    browseSvg: photoCardBrowse("c43", "Henri Matisse", "1910", "assets/cards/c43.jpg")
+    browseSvg: photoCardBrowse("c43", "Henri Matisse", "1910", "assets/cards/c43.jpg"),
+    full: photoCardFull("c43", "Henri Matisse", "1910", "assets/cards/c43.jpg")
   },
   {
     id: "c44",
@@ -407,7 +506,8 @@ const SONUIT_CARDS = [
     title: "Wassily Kandinsky, 1913",
     image: "assets/cards/c44.jpg",
     svg: photoCard("c44", "Wassily Kandinsky", "1913", "assets/cards/c44.jpg"),
-    browseSvg: photoCardBrowse("c44", "Wassily Kandinsky", "1913", "assets/cards/c44.jpg")
+    browseSvg: photoCardBrowse("c44", "Wassily Kandinsky", "1913", "assets/cards/c44.jpg"),
+    full: photoCardFull("c44", "Wassily Kandinsky", "1913", "assets/cards/c44.jpg")
   },
   {
     id: "c45",
@@ -416,7 +516,8 @@ const SONUIT_CARDS = [
     title: "Paul Klee, 1932",
     image: "assets/cards/c45.jpg",
     svg: photoCard("c45", "Paul Klee", "1932", "assets/cards/c45.jpg"),
-    browseSvg: photoCardBrowse("c45", "Paul Klee", "1932", "assets/cards/c45.jpg")
+    browseSvg: photoCardBrowse("c45", "Paul Klee", "1932", "assets/cards/c45.jpg"),
+    full: photoCardFull("c45", "Paul Klee", "1932", "assets/cards/c45.jpg")
   },
   {
     id: "c46",
@@ -425,7 +526,8 @@ const SONUIT_CARDS = [
     title: "Piet Mondrian, 1930",
     image: "assets/cards/c46.jpg",
     svg: photoCard("c46", "Piet Mondrian", "1930", "assets/cards/c46.jpg"),
-    browseSvg: photoCardBrowse("c46", "Piet Mondrian", "1930", "assets/cards/c46.jpg")
+    browseSvg: photoCardBrowse("c46", "Piet Mondrian", "1930", "assets/cards/c46.jpg"),
+    full: photoCardFull("c46", "Piet Mondrian", "1930", "assets/cards/c46.jpg")
   },
   {
     id: "c47",
@@ -434,7 +536,8 @@ const SONUIT_CARDS = [
     title: "Cy Twombly, 2011",
     image: "assets/cards/c47.jpg",
     svg: photoCard("c47", "Cy Twombly", "2011", "assets/cards/c47.jpg"),
-    browseSvg: photoCardBrowse("c47", "Cy Twombly", "2011", "assets/cards/c47.jpg")
+    browseSvg: photoCardBrowse("c47", "Cy Twombly", "2011", "assets/cards/c47.jpg"),
+    full: photoCardFull("c47", "Cy Twombly", "2011", "assets/cards/c47.jpg")
   },
   {
     id: "c48",
@@ -443,7 +546,8 @@ const SONUIT_CARDS = [
     title: "Kazimir Malevich, 1915",
     image: "assets/cards/c48.jpg",
     svg: photoCard("c48", "Kazimir Malevich", "1915", "assets/cards/c48.jpg"),
-    browseSvg: photoCardBrowse("c48", "Kazimir Malevich", "1915", "assets/cards/c48.jpg")
+    browseSvg: photoCardBrowse("c48", "Kazimir Malevich", "1915", "assets/cards/c48.jpg"),
+    full: photoCardFull("c48", "Kazimir Malevich", "1915", "assets/cards/c48.jpg")
   },
   {
     id: "c49",
@@ -452,7 +556,8 @@ const SONUIT_CARDS = [
     title: "James McNeill Whistler, 1871",
     image: "assets/cards/c49.jpg",
     svg: photoCard("c49", "James McNeill Whistler", "1871", "assets/cards/c49.jpg"),
-    browseSvg: photoCardBrowse("c49", "James McNeill Whistler", "1871", "assets/cards/c49.jpg")
+    browseSvg: photoCardBrowse("c49", "James McNeill Whistler", "1871", "assets/cards/c49.jpg"),
+    full: photoCardFull("c49", "James McNeill Whistler", "1871", "assets/cards/c49.jpg")
   },
   {
     id: "c50",
@@ -461,7 +566,8 @@ const SONUIT_CARDS = [
     title: "Odilon Redon, 1914",
     image: "assets/cards/c50.jpg",
     svg: photoCard("c50", "Odilon Redon", "1914", "assets/cards/c50.jpg"),
-    browseSvg: photoCardBrowse("c50", "Odilon Redon", "1914", "assets/cards/c50.jpg")
+    browseSvg: photoCardBrowse("c50", "Odilon Redon", "1914", "assets/cards/c50.jpg"),
+    full: photoCardFull("c50", "Odilon Redon", "1914", "assets/cards/c50.jpg")
   },
   {
     id: "c51",
@@ -470,7 +576,8 @@ const SONUIT_CARDS = [
     title: "Paul Klee, 1922",
     image: "assets/cards/c51.jpg",
     svg: photoCard("c51", "Paul Klee", "1922", "assets/cards/c51.jpg"),
-    browseSvg: photoCardBrowse("c51", "Paul Klee", "1922", "assets/cards/c51.jpg")
+    browseSvg: photoCardBrowse("c51", "Paul Klee", "1922", "assets/cards/c51.jpg"),
+    full: photoCardFull("c51", "Paul Klee", "1922", "assets/cards/c51.jpg")
   },
   {
     id: "c52",
@@ -479,7 +586,8 @@ const SONUIT_CARDS = [
     title: "Hilma af Klint, 1907",
     image: "assets/cards/c52.jpg",
     svg: photoCard("c52", "Hilma af Klint", "1907", "assets/cards/c52.jpg"),
-    browseSvg: photoCardBrowse("c52", "Hilma af Klint", "1907", "assets/cards/c52.jpg")
+    browseSvg: photoCardBrowse("c52", "Hilma af Klint", "1907", "assets/cards/c52.jpg"),
+    full: photoCardFull("c52", "Hilma af Klint", "1907", "assets/cards/c52.jpg")
   }
 ];
 
@@ -574,6 +682,45 @@ function photoCardBrowse(id, author, year, img){
   <circle cx="75" cy="98" r=".7" fill="#b8924a"/>
   <line x1="48" y1="98" x2="68" y2="98" stroke="#b8924a" stroke-width=".35"/>
   <line x1="82" y1="98" x2="102" y2="98" stroke="#b8924a" stroke-width=".35"/>
+</svg>`;
+}
+
+function photoCardFull(id, author, year, img){
+  const dims = CARD_IMG_DIMS[id] || [720, 534];
+  const ratio = dims[0] / dims[1];
+  const MAXW = 138, MAXH = 78;
+  let artW = MAXH * ratio, artH = MAXH;
+  if (artW > MAXW) { artW = MAXW; artH = MAXW / ratio; }
+  artW = Math.round(artW * 100) / 100;
+  artH = Math.round(artH * 100) / 100;
+  const a = id.replace(/[^a-z0-9]/gi,'') + 'f';
+  const credit = author ? (author + (year ? ', ' + year : '')) : '';
+  const W = artW + 12;
+  const artBottom = 6 + artH;
+  const textY = artBottom + 9.5;
+  const H = artBottom + 21;
+  const cx = W / 2;
+  const font = credit ? Math.min(4.6, artW / (credit.length * 0.62)) : 4.6;
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 ${W} ${H}" role="img" aria-label="Carta Sonuit${credit ? ': ' + escapeXml(credit) : ''}">
+  <defs>
+    <clipPath id="${a}art"><rect x="6" y="6" width="${artW}" height="${artH}" rx="2"/></clipPath>
+    <linearGradient id="${a}shade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1a1712" stop-opacity=".08"/>
+      <stop offset="100%" stop-color="#1a1712" stop-opacity=".18"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="5" fill="#f3ecdf"/>
+  <rect x="3.5" y="3.5" width="${W - 7}" height="${H - 7}" rx="4" fill="none" stroke="#b8924a" stroke-width=".8"/>
+  <g clip-path="url(#${a}art)">
+    <rect x="6" y="6" width="${artW}" height="${artH}" fill="#243447"/>
+    <image href="${escapeXml(img)}" xlink:href="${escapeXml(img)}" x="6" y="6" width="${artW}" height="${artH}" preserveAspectRatio="xMidYMid meet"/>
+    <rect x="6" y="6" width="${artW}" height="${artH}" fill="url(#${a}shade)"/>
+  </g>
+  <rect x="6" y="6" width="${artW}" height="${artH}" rx="2" fill="none" stroke="#c9a86a" stroke-width=".7"/>
+  <text x="${cx}" y="${textY}" font-family="Georgia,serif" font-size="${font.toFixed(2)}" fill="#3a332a" text-anchor="middle" letter-spacing=".3">${escapeXml(credit)}</text>
+  <circle cx="${cx}" cy="${H - 7}" r=".7" fill="#b8924a"/>
+  <line x1="${cx - 27}" y1="${H - 7}" x2="${cx - 7}" y2="${H - 7}" stroke="#b8924a" stroke-width=".35"/>
+  <line x1="${cx + 7}" y1="${H - 7}" x2="${cx + 27}" y2="${H - 7}" stroke="#b8924a" stroke-width=".35"/>
 </svg>`;
 }
 

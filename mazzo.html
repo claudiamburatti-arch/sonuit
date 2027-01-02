@@ -83,7 +83,7 @@
       </div>
     </div>
   </footer>
-  <script src="js/deck.js?v=15"></script>
+  <script src="js/deck.js?v=16"></script>
   <script src="js/app.js"></script>
   <script>
     const grid = document.getElementById('deck-grid');
@@ -108,7 +108,11 @@
     function openModal(index){
       currentIndex = (index + cards.length) % cards.length;
       const c = cards[currentIndex];
-      modalCard.innerHTML = c.browseSvg;
+      modalCard.innerHTML = c.full;
+      const vb = (c.full.match(/viewBox="0 0 ([\d.]+) ([\d.]+)"/) || []);
+      const vw = parseFloat(vb[1]) || 150, vh = parseFloat(vb[2]) || 105;
+      const maxHpx = Math.round(window.innerHeight * 0.74);
+      modalCard.style.width = Math.min(560, Math.round(maxHpx * vw / vh)) + 'px';
       modalTitle.textContent = c.title;
       modal.classList.add('open');
       modal.setAttribute('aria-hidden','false');

@@ -313,7 +313,7 @@ body::before{
   align-items:center;
 }
 @media(max-width:860px){.modal-panel{grid-template-columns:1fr;max-width:460px;gap:20px}}
-.modal-card{border-radius:12px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid rgba(184,145,79,.35)}
+.modal-card{border-radius:12px;overflow:hidden;box-shadow:0 24px 70px rgba(0,0,0,.35);border:1px solid rgba(184,145,79,.35);justify-self:center;max-width:100%}
 .modal-card svg{width:100%;height:auto;display:block}
 .modal-info{color:#f3ede2}
 .modal-info .label{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-light);margin-bottom:10px}
