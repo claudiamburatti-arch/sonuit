@@ -67,6 +67,9 @@ function loadCachedState(code){
 function getState(){ return _state; }
 function setState(s){
   _state = Object.assign(defaultState(s?.roomCode||_state?.roomCode||''), s || {});
+  // Safety: if a state published by an older master has no votesVisible field,
+  // force it to false (results are master-gated, never auto-visible).
+  if(s && typeof s.votesVisible !== 'boolean') _state.votesVisible = false;
   cacheState(_state);
   return _state;
 }
@@ -938,9 +941,9 @@ async function playerSend(action){
   // Optimistic local echo: apply immediately so the UI reacts instantly
   // (selection highlight appears right away, before the server confirms).
   const s = getState();
-  if(s && action && (action.kind === 'selectVote' || action.kind === 'confirmVote')){
+  if(s && action && action.kind === 'selectVote'){
     const me = s.players && s.players.find(p=>p.name.toLowerCase()===String(action.name||'').toLowerCase());
-    if(me){
+    if(me && !(s.votes && s.votes[me.name])){
       applyAction(s, action);
       render();
     }
