@@ -96,12 +96,12 @@ const SONUIT_CARDS = [
   },
   {
     id: "c10",
-    author: "Frederic Edwin Church",
-    year: "1865",
-    title: "Frederic Edwin Church, 1865",
+    author: "Chen Rong",
+    year: "1244",
+    title: "Chen Rong, 1244",
     image: "assets/cards/c10.jpg",
-    svg: photoCard("c10", "Frederic Edwin Church", "1865", "assets/cards/c10.jpg"),
-    browseSvg: photoCardBrowse("c10", "Frederic Edwin Church", "1865", "assets/cards/c10.jpg")
+    svg: photoCard("c10", "Chen Rong", "1244", "assets/cards/c10.jpg"),
+    browseSvg: photoCardBrowse("c10", "Chen Rong", "1244", "assets/cards/c10.jpg")
   },
   {
     id: "c11",
@@ -486,6 +486,7 @@ const SONUIT_CARDS = [
 const SONUIT_CREDITS = {
   "c06": { work: "Il suonatore di liuto", source: "Hermitage, San Pietroburgo · Pubblico dominio", file: "File:Caravaggio_-_The_Lute_Player.jpg" },
   "c01": { work: "Pioggia, vapore e velocità – La Grande Ferrovia Occidentale", source: "National Gallery, Londra · Pubblico dominio", file: "https://www.artchive.com/artwork/rain-steam-and-speed-joseph-mallord-william-turner-1844/", source: "National Gallery, Londra · Pubblico dominio (immagine: Artchive)" },
+  "c10": { work: "Nove draghi (detail del rotolo Jiulongtu)", source: "Museum of Fine Arts, Boston · Pubblico dominio", file: "File:Nine Dragons, detail, Song Dynasty.jpg" },
   // Cy Twombly works: source cytwombly.org (Cy Twombly Foundation). In copyright — educational use only.
   "c03": { work: "Untitled", source: "cytwombly.org · © Cy Twombly Foundation", file: "https://cytwombly.org/artworks/paintings/untitled-1970/" },
   "c22": { work: "Untitled (Blooming, A Scattering of Blossoms & Other Things)", source: "WikiArt · © Cy Twombly Foundation", file: "https://www.wikiart.org/en/cy-twombly/untitled-blooming-a-scattering-of-blossoms-other-things-1" },
